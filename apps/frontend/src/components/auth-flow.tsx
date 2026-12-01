@@ -7,6 +7,7 @@ import { useAuth, useAuthSession } from "@/hooks/use-auth";
 import { isApiMode } from "@/services";
 import { getDashboardRoute } from "@/lib/dashboard-route";
 import type { PasswordResetInput, SignInInput, SignUpInput } from "@/types/auth";
+import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { Icon } from "@/components/ui/icon";
 import styles from "./auth-flow.module.css";
 
@@ -449,23 +450,36 @@ function SelectWorkspaceForm() {
           <p role="alert">No active school memberships are available. Contact your administrator.</p>
         ) : (
           <form className={styles.form} onSubmit={handleSubmit}>
-            <label htmlFor="active-school">School</label>
-            <select id="active-school" value={membershipId} onChange={(event) => {
-              setMembershipId(event.target.value);
-              setWorkspaceRole("");
-            }} required>
-              <option value="">Choose a school</option>
-              {session.memberships.map((item) => (
-                <option key={item.membershipId} value={item.membershipId}>{item.school.name}</option>
-              ))}
-            </select>
-            <label htmlFor="workspace-role">Workspace</label>
-            <select id="workspace-role" value={workspaceRole} onChange={(event) => setWorkspaceRole(event.target.value)} required disabled={!membership}>
-              <option value="">Choose a workspace</option>
-              {membership?.workspaceRoles.map((role) => (
-                <option key={role} value={role}>{role.replaceAll("_", " ")}</option>
-              ))}
-            </select>
+            <DropdownSelect
+              label="School"
+              value={membershipId}
+              options={[
+                { value: "", label: "Choose a school" },
+                ...session.memberships.map((item) => ({
+                  value: item.membershipId,
+                  label: item.school.name,
+                })),
+              ]}
+              onChange={(value) => {
+                setMembershipId(value);
+                setWorkspaceRole("");
+              }}
+              required
+            />
+            <DropdownSelect
+              label="Workspace"
+              value={workspaceRole}
+              options={[
+                { value: "", label: "Choose a workspace" },
+                ...(membership?.workspaceRoles ?? []).map((role) => ({
+                  value: role,
+                  label: role.replaceAll("_", " "),
+                })),
+              ]}
+              onChange={setWorkspaceRole}
+              required
+              disabled={!membership}
+            />
             {(error || (membership && membership.workspaceRoles.length === 0)) && (
               <ErrorMessage>{error ?? "No workspace roles are assigned to this membership."}</ErrorMessage>
             )}

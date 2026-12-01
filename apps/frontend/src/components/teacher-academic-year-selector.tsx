@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  DropdownSelect,
+  type DropdownSelectOption,
+} from "@/components/ui/dropdown-select";
 import type { TeacherAcademicYear } from "@/types/school";
 import styles from "./teacher-academic-year-selector.module.css";
 
@@ -14,28 +18,23 @@ export function TeacherAcademicYearSelector({
   onChange: (yearId: string) => void;
   disabled?: boolean;
 }) {
+  const options: DropdownSelectOption[] = years.map((year) => ({
+    value: year.id,
+    label:
+      year.status === "ACTIVE"
+        ? `${year.name} · Current`
+        : `${year.name} · ${year.status.toLowerCase()} (read-only)`,
+  }));
+
   return (
-    <label className={styles.selector}>
-      <span>Academic year</span>
-      <select
-        aria-label="Academic year"
-        value={selectedYearId}
-        disabled={disabled || years.length === 0}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {years.length === 0 ? (
-          <option value="">No academic years configured</option>
-        ) : (
-          years.map((year) => (
-            <option key={year.id} value={year.id}>
-              {year.name}
-              {year.status === "ACTIVE"
-                ? " · Current"
-                : ` · ${year.status.toLowerCase()} (read-only)`}
-            </option>
-          ))
-        )}
-      </select>
-    </label>
+    <DropdownSelect
+      label="Academic year"
+      value={selectedYearId}
+      options={options}
+      onChange={onChange}
+      disabled={disabled || years.length === 0}
+      emptyLabel="No academic years configured"
+      className={styles.selector}
+    />
   );
 }

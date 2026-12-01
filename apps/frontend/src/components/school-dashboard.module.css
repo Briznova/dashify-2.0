@@ -599,6 +599,13 @@
   font-weight: 600;
 }
 
+.dashboardSelect {
+  --dropdown-select-color: #454c62;
+  --dropdown-select-focus-color: #aeb4c2;
+  --dropdown-select-active-background: #f3f4f7;
+  --dropdown-select-mark-color: #68728a;
+}
+
 .settingsGrid input,
 .settingsGrid select {
   width: 100%;

@@ -7,6 +7,7 @@ import { usePlatformSchools } from "@/hooks/use-school-data";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Panel } from "@/components/ui/panel";
 import { ResourceState } from "@/components/ui/resource-state";
+import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { PlatformPreview } from "@/components/platform-preview";
 import { isApiMode, schoolAdminService } from "@/services";
 import styles from "./platform-school-create.module.css";
@@ -62,12 +63,22 @@ function CreateForm({ initialSchoolId }: { initialSchoolId?: string }) {
       ) : (
         <Panel title="School administrator details" description="Choose an active school and create a new account. Existing identities cannot be linked.">
           <form className={styles.form} onSubmit={submit}>
-            <label>School
-              <select value={schoolId} onChange={(event) => setSchoolId(event.target.value)} required disabled={pending}>
-                <option value="">Select a school</option>
-                {schools?.filter((school) => school.isActive).map((school) => <option key={school.id} value={school.id}>{school.name} ({school.code})</option>)}
-              </select>
-            </label>
+            <DropdownSelect
+              label="School"
+              value={schoolId}
+              options={[
+                { value: "", label: "Select a school" },
+                ...(schools ?? [])
+                  .filter((school) => school.isActive)
+                  .map((school) => ({
+                    value: school.id,
+                    label: `${school.name} (${school.code})`,
+                  })),
+              ]}
+              onChange={setSchoolId}
+              required
+              disabled={pending}
+            />
             <label>First name<input value={firstName} onChange={(event) => setFirstName(event.target.value)} required maxLength={80} disabled={pending} /></label>
             <label>Last name (optional)<input value={lastName} onChange={(event) => setLastName(event.target.value)} maxLength={80} disabled={pending} /></label>
             <label>Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} disabled={pending} /></label>

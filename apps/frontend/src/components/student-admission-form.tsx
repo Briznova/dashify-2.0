@@ -8,6 +8,7 @@ import { useAcademicYears, useClassrooms } from "@/hooks/use-school-data";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Panel } from "@/components/ui/panel";
 import { ResourceState } from "@/components/ui/resource-state";
+import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { schoolService } from "@/services";
 import type { StudentAdmissionInput, StudentGuardianInput } from "@/types/school";
 import styles from "./student-record.module.css";
@@ -91,14 +92,55 @@ function AdmissionForm() {
             <label>Middle name<input value={draft.middleName ?? ""} onChange={(e) => setDraft({ ...draft, middleName: e.target.value })} maxLength={80} /></label>
             <label>Last name<input value={draft.lastName} onChange={(e) => setDraft({ ...draft, lastName: e.target.value })} maxLength={80} required /></label>
             <label>Date of birth<input type="date" value={draft.dateOfBirth} onChange={(e) => setDraft({ ...draft, dateOfBirth: e.target.value })} required /></label>
-            <label>Gender<select value={draft.gender ?? ""} onChange={(e) => setDraft({ ...draft, gender: genders.find((value) => value === e.target.value) })}><option value="">Not specified</option>{genders.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ").toLowerCase()}</option>)}</select></label>
+            <DropdownSelect
+              label="Gender"
+              value={draft.gender ?? ""}
+              options={[
+                { value: "", label: "Not specified" },
+                ...genders.map((value) => ({
+                  value,
+                  label: value.replaceAll("_", " ").toLowerCase(),
+                })),
+              ]}
+              onChange={(value) => setDraft({ ...draft, gender: genders.find((item) => item === value) })}
+            />
           </div>
           <Panel title="Initial placement" description="The selected section must have available capacity.">
             <div className={styles.formGrid}>
               <label>Admission date<input type="date" value={draft.admissionDate} onChange={(e) => setDraft({ ...draft, admissionDate: e.target.value })} required /></label>
-              <label>Academic year<select value={draft.academicYearId} onChange={(e) => setDraft({ ...draft, academicYearId: e.target.value })} required><option value="">Select an academic year</option>{years.data?.map((year) => <option key={year.id} value={year.id}>{year.name}</option>)}</select></label>
-              <label>Class<select value={draft.classId} onChange={(e) => setDraft({ ...draft, classId: e.target.value, sectionId: "" })} required><option value="">Select a class</option>{classrooms.data?.filter((item) => item.isActive).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-              <label>Section<select value={draft.sectionId} onChange={(e) => setDraft({ ...draft, sectionId: e.target.value })} required disabled={!draft.classId}><option value="">Select a section</option>{sections.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+              <DropdownSelect
+                label="Academic year"
+                value={draft.academicYearId}
+                options={[
+                  { value: "", label: "Select an academic year" },
+                  ...(years.data ?? []).map((year) => ({ value: year.id, label: year.name })),
+                ]}
+                onChange={(value) => setDraft({ ...draft, academicYearId: value })}
+                required
+              />
+              <DropdownSelect
+                label="Class"
+                value={draft.classId}
+                options={[
+                  { value: "", label: "Select a class" },
+                  ...(classrooms.data ?? [])
+                    .filter((item) => item.isActive)
+                    .map((item) => ({ value: item.id, label: item.name })),
+                ]}
+                onChange={(value) => setDraft({ ...draft, classId: value, sectionId: "" })}
+                required
+              />
+              <DropdownSelect
+                label="Section"
+                value={draft.sectionId}
+                options={[
+                  { value: "", label: "Select a section" },
+                  ...sections.map((item) => ({ value: item.id, label: item.name })),
+                ]}
+                onChange={(value) => setDraft({ ...draft, sectionId: value })}
+                required
+                disabled={!draft.classId}
+              />
               <label>Roll number (optional)<input value={draft.rollNumber ?? ""} onChange={(e) => setDraft({ ...draft, rollNumber: e.target.value })} maxLength={40} /></label>
             </div>
             <ResourceState isLoading={years.isLoading} error={years.error} onRetry={years.refresh} />
@@ -112,7 +154,18 @@ function AdmissionForm() {
               <div className={styles.formGrid} key={index}>
                 <label>Guardian {index + 1} first name<input value={guardian.firstName} onChange={(e) => changeGuardian(index, { firstName: e.target.value })} maxLength={80} required /></label>
                 <label>Guardian {index + 1} last name<input value={guardian.lastName ?? ""} onChange={(e) => changeGuardian(index, { lastName: e.target.value })} maxLength={80} /></label>
-                <label>Guardian {index + 1} relationship<select value={guardian.relationship} onChange={(e) => { const relationship = relationships.find((value) => value === e.target.value); if (relationship) changeGuardian(index, { relationship }); }}>{relationships.map((value) => <option key={value} value={value}>{value.toLowerCase()}</option>)}</select></label>
+                <DropdownSelect
+                  label={`Guardian ${index + 1} relationship`}
+                  value={guardian.relationship}
+                  options={relationships.map((value) => ({
+                    value,
+                    label: value.toLowerCase(),
+                  }))}
+                  onChange={(value) => {
+                    const relationship = relationships.find((item) => item === value);
+                    if (relationship) changeGuardian(index, { relationship });
+                  }}
+                />
                 <label>Guardian {index + 1} phone<input type="tel" value={guardian.phone} onChange={(e) => changeGuardian(index, { phone: e.target.value })} placeholder="International format" required /></label>
                 <label>Guardian {index + 1} email<input type="email" value={guardian.email ?? ""} onChange={(e) => changeGuardian(index, { email: e.target.value })} /></label>
                 <label><input type="radio" name="primaryGuardian" checked={guardian.isPrimary} onChange={() => setDraft({ ...draft, guardians: draft.guardians.map((item, i) => ({ ...item, isPrimary: i === index })) })} /> Primary guardian</label>
@@ -123,7 +176,20 @@ function AdmissionForm() {
           </Panel>
           <Panel title="Emergency contact">
             <div className={styles.formGrid}>
-              <label>Contact<select value={draft.emergencyContact.kind} onChange={(e) => setDraft({ ...draft, emergencyContact: e.target.value === "OTHER" ? { kind: "OTHER", name: "", phone: "" } : { kind: "PRIMARY_GUARDIAN" } })}><option value="PRIMARY_GUARDIAN">Use primary guardian</option><option value="OTHER">Separate contact</option></select></label>
+              <DropdownSelect
+                label="Contact"
+                value={draft.emergencyContact.kind}
+                options={[
+                  { value: "PRIMARY_GUARDIAN", label: "Use primary guardian" },
+                  { value: "OTHER", label: "Separate contact" },
+                ]}
+                onChange={(value) => setDraft({
+                  ...draft,
+                  emergencyContact: value === "OTHER"
+                    ? { kind: "OTHER", name: "", phone: "" }
+                    : { kind: "PRIMARY_GUARDIAN" },
+                })}
+              />
               {draft.emergencyContact.kind === "OTHER" && <>
                 <label>Emergency contact name<input value={draft.emergencyContact.name} onChange={(e) => setDraft({ ...draft, emergencyContact: { ...draft.emergencyContact, kind: "OTHER", name: e.target.value, phone: draft.emergencyContact.kind === "OTHER" ? draft.emergencyContact.phone : "" } })} maxLength={160} required /></label>
                 <label>Emergency contact phone<input type="tel" value={draft.emergencyContact.phone} onChange={(e) => setDraft({ ...draft, emergencyContact: { ...draft.emergencyContact, kind: "OTHER", name: draft.emergencyContact.kind === "OTHER" ? draft.emergencyContact.name : "", phone: e.target.value } })} placeholder="International format" required /></label>
