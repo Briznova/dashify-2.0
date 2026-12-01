@@ -7,6 +7,7 @@ import { useAuthSession } from "@/hooks/use-auth";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Panel } from "@/components/ui/panel";
 import { ResourceState } from "@/components/ui/resource-state";
+import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { PlatformPreview } from "@/components/platform-preview";
 import { isApiMode, platformSupportService, schoolService } from "@/services";
 import type { PlatformSchool } from "@/types/school";
@@ -89,30 +90,51 @@ function SupportQueue({ canUpdate }: { canUpdate: boolean }) {
       <p className={styles.note}>Platform-only tickets. Do not include passwords, credentials or unnecessary personal data. Resolved tickets are deleted after 365 days, subject to cleanup and backup operations.</p>
       {canUpdate && <Panel title="Create ticket" description="Create an internal ticket for a school.">
         <form className={styles.form} onSubmit={create}>
-          <label className={styles.field}>School
-            <select required value={schoolId} onChange={(event) => setSchoolId(event.target.value)}>
-              <option value="">Select a school</option>
-              {schools.map((school) => <option key={school.id} value={school.id}>{school.name} ({school.code})</option>)}
-            </select>
-          </label>
+          <DropdownSelect
+            label="School"
+            value={schoolId}
+            options={[
+              { value: "", label: "Select a school" },
+              ...schools.map((school) => ({
+                value: school.id,
+                label: `${school.name} (${school.code})`,
+              })),
+            ]}
+            onChange={setSchoolId}
+            required
+            className={styles.field}
+          />
           {schoolError && <p role="alert">{schoolError} <button type="button" onClick={() => setSchoolVersion((value) => value + 1)}>Retry schools</button></p>}
           <label className={styles.field}>Title<input required minLength={2} maxLength={120} value={title} onChange={(event) => setTitle(event.target.value)} /></label>
           <label className={styles.field}>Description<textarea required maxLength={4000} rows={4} value={description} onChange={(event) => setDescription(event.target.value)} /></label>
-          <label className={styles.field}>Priority<select value={priority} onChange={(event) => {
-            const value = supportPriorities.find((item) => item === event.target.value);
-            if (value) setPriority(value);
-          }}>{supportPriorities.map((value) => <option key={value} value={value}>{label(value)}</option>)}</select></label>
+          <DropdownSelect
+            label="Priority"
+            value={priority}
+            options={supportPriorities.map((value) => ({ value, label: label(value) }))}
+            onChange={(value) => {
+              const selected = supportPriorities.find((item) => item === value);
+              if (selected) setPriority(selected);
+            }}
+            className={styles.field}
+          />
           {saveError && <p role="alert">{saveError}</p>}
           <button className={styles.button} disabled={saving || !schoolId} type="submit">{saving ? "Creating…" : "Create ticket"}</button>
         </form>
       </Panel>}
       <Panel title="Support tickets" description="Newest first.">
-        <label className={styles.field}>Status
-          <select value={status} onChange={(event) => {
-            setStatus(supportStatuses.find((value) => value === event.target.value) ?? "");
+        <DropdownSelect
+          label="Status"
+          value={status}
+          options={[
+            { value: "", label: "All statuses" },
+            ...supportStatuses.map((value) => ({ value, label: label(value) })),
+          ]}
+          onChange={(value) => {
+            setStatus(supportStatuses.find((item) => item === value) ?? "");
             setCursors([undefined]); setPage(0); setData(null); setLoading(true);
-          }}><option value="">All statuses</option>{supportStatuses.map((value) => <option key={value} value={value}>{label(value)}</option>)}</select>
-        </label>
+          }}
+          className={styles.field}
+        />
         {loading || error ? <ResourceState isLoading={loading} error={error} onRetry={reload} /> : data && <>
           {data.data.length === 0 ? <p className={styles.empty}>No support tickets found.</p> : <div className={styles.tableScroll}>
             <table className={styles.table}><thead><tr><th>Title</th><th>School</th><th>Status</th><th>Priority</th><th>Created</th></tr></thead>
@@ -182,11 +204,14 @@ function SupportDetail({ id, actorId, canUpdate }: { id: string; actorId: string
               {!data.assigneeId && <button type="button" className={styles.button} disabled={saving} onClick={() => void act("CLAIM")}>Claim ticket</button>}
               {data.assigneeId === actorId && <button type="button" className={styles.button} disabled={saving} onClick={() => void act("RELEASE")}>Release ticket</button>}
             </div>
-            <label className={styles.field}>Change priority
-              <select value={data.priority} disabled={saving} onChange={(event) => { if (event.target.value !== data.priority) void act("SET_PRIORITY", event.target.value); }}>
-                {supportPriorities.map((value) => <option key={value} value={value}>{label(value)}</option>)}
-              </select>
-            </label>
+            <DropdownSelect
+              label="Change priority"
+              value={data.priority}
+              options={supportPriorities.map((value) => ({ value, label: label(value) }))}
+              disabled={saving}
+              onChange={(value) => { if (value !== data.priority) void act("SET_PRIORITY", value); }}
+              className={styles.field}
+            />
           </>}
           {actionError && <p role="alert">{actionError} <button type="button" onClick={reload}>Reload ticket</button></p>}
         </Panel>

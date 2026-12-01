@@ -13,6 +13,7 @@ import {
 } from "@/hooks/use-school-data";
 import type { StudentCreateInput, StudentInput } from "@/types/school";
 import { PageHeading } from "@/components/ui/page-heading";
+import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { Icon } from "@/components/ui/icon";
 import { Panel } from "@/components/ui/panel";
 import { ResourceState } from "@/components/ui/resource-state";
@@ -290,20 +291,58 @@ function LegacyStudentForm({ studentId }: { studentId?: string }) {
               <label>Middle name<input value={draft.middleName ?? ""} onChange={(event) => setDraft({ ...draft, middleName: event.target.value })} maxLength={80} autoComplete="additional-name" /></label>
               <label>Last name<input value={draft.lastName} onChange={(event) => setDraft({ ...draft, lastName: event.target.value })} maxLength={80} autoComplete="family-name" required /></label>
               <label>Date of birth<input type="date" value={draft.dateOfBirth ?? ""} onChange={(event) => setDraft({ ...draft, dateOfBirth: event.target.value })} /></label>
-              <label>Gender<select value={draft.gender ?? ""} onChange={(event) => setDraft({ ...draft, gender: genderOptions.find((option) => option === event.target.value) })}><option value="">Not specified</option>{genderOptions.map((option) => <option key={option} value={option}>{option.replaceAll("_", " ").toLowerCase()}</option>)}</select></label>
+              <DropdownSelect
+                label="Gender"
+                value={draft.gender ?? ""}
+                options={[
+                  { value: "", label: "Not specified" },
+                  ...genderOptions.map((option) => ({
+                    value: option,
+                    label: option.replaceAll("_", " ").toLowerCase(),
+                  })),
+                ]}
+                onChange={(value) => setDraft({ ...draft, gender: genderOptions.find((option) => option === value) })}
+              />
             </div>
             <Panel title="Enrollment details" description="Choose the academic year, class, and active section for this student.">
               <div className={styles.formGrid}>
                 <label>Admission date<input type="date" value={draft.admissionDate} onChange={(event) => setDraft({ ...draft, admissionDate: event.target.value })} required={!isEditing} /></label>
-                <label>Academic year<select value={draft.academicYearId} onChange={(event) => setDraft({ ...draft, academicYearId: event.target.value })} required={!isEditing}><option value="">Select an academic year</option>{years.data?.map((year) => <option key={year.id} value={year.id}>{year.name}</option>)}</select></label>
-                <label>Class<select value={draft.classId} onChange={(event) => {
-                  const classId = event.target.value;
-                  setDraft((current) => ({ ...current, classId, sectionId: "" }));
-                }} required={!isEditing}><option value="">Select a class</option>{classrooms.data?.filter((room) => room.isActive).map((room) => <option key={room.id} value={room.id}>{room.name} ({room.code})</option>)}</select></label>
-                <label>Section<select value={draft.sectionId} onChange={(event) => {
-                  const sectionId = event.target.value;
-                  setDraft((current) => ({ ...current, sectionId }));
-                }} required={!isEditing} disabled={!draft.classId}><option value="">Select a section</option>{selectedSections.map((section) => <option key={section.id} value={section.id}>{section.name} ({section.code})</option>)}</select></label>
+                <DropdownSelect
+                  label="Academic year"
+                  value={draft.academicYearId}
+                  options={[
+                    { value: "", label: "Select an academic year" },
+                    ...(years.data ?? []).map((year) => ({ value: year.id, label: year.name })),
+                  ]}
+                  onChange={(value) => setDraft({ ...draft, academicYearId: value })}
+                  required={!isEditing}
+                />
+                <DropdownSelect
+                  label="Class"
+                  value={draft.classId}
+                  options={[
+                    { value: "", label: "Select a class" },
+                    ...(classrooms.data ?? [])
+                      .filter((room) => room.isActive)
+                      .map((room) => ({ value: room.id, label: `${room.name} (${room.code})` })),
+                  ]}
+                  onChange={(classId) => setDraft((current) => ({ ...current, classId, sectionId: "" }))}
+                  required={!isEditing}
+                />
+                <DropdownSelect
+                  label="Section"
+                  value={draft.sectionId}
+                  options={[
+                    { value: "", label: "Select a section" },
+                    ...selectedSections.map((section) => ({
+                      value: section.id,
+                      label: `${section.name} (${section.code})`,
+                    })),
+                  ]}
+                  onChange={(sectionId) => setDraft((current) => ({ ...current, sectionId }))}
+                  required={!isEditing}
+                  disabled={!draft.classId}
+                />
               </div>
               {years.error && <p className={styles.formError} role="alert">{years.error}</p>}
               {classrooms.error && <p className={styles.formError} role="alert">{classrooms.error}</p>}
@@ -316,10 +355,18 @@ function LegacyStudentForm({ studentId }: { studentId?: string }) {
                 <div className={styles.formGrid} key={index}>
                   <label>Guardian {index + 1} first name<input value={item.firstName} onChange={(event) => setDraft({ ...draft, guardians: draft.guardians.map((guardianItem, guardianIndex) => guardianIndex === index ? { ...guardianItem, firstName: event.target.value } : guardianItem) })} maxLength={80} required /></label>
                   <label>Guardian {index + 1} last name<input value={item.lastName ?? ""} onChange={(event) => setDraft({ ...draft, guardians: draft.guardians.map((guardianItem, guardianIndex) => guardianIndex === index ? { ...guardianItem, lastName: event.target.value } : guardianItem) })} maxLength={80} /></label>
-                  <label>Guardian {index + 1} relationship<select value={item.relationship} onChange={(event) => {
-                    const relationship = guardianRelationshipOptions.find((option) => option === event.target.value);
-                    if (relationship) setDraft({ ...draft, guardians: draft.guardians.map((guardianItem, guardianIndex) => guardianIndex === index ? { ...guardianItem, relationship } : guardianItem) });
-                  }}>{guardianRelationshipOptions.map((option) => <option key={option} value={option}>{option.toLowerCase()}</option>)}</select></label>
+                  <DropdownSelect
+                    label={`Guardian ${index + 1} relationship`}
+                    value={item.relationship}
+                    options={guardianRelationshipOptions.map((option) => ({
+                      value: option,
+                      label: option.toLowerCase(),
+                    }))}
+                    onChange={(value) => {
+                      const relationship = guardianRelationshipOptions.find((option) => option === value);
+                      if (relationship) setDraft({ ...draft, guardians: draft.guardians.map((guardianItem, guardianIndex) => guardianIndex === index ? { ...guardianItem, relationship } : guardianItem) });
+                    }}
+                  />
                   <label>Guardian {index + 1} phone<input type="tel" value={item.phone} onChange={(event) => setDraft({ ...draft, guardians: draft.guardians.map((guardianItem, guardianIndex) => guardianIndex === index ? { ...guardianItem, phone: event.target.value } : guardianItem) })} placeholder="+15551234567" required /></label>
                   <label>Guardian {index + 1} email<input type="email" value={item.email ?? ""} onChange={(event) => setDraft({ ...draft, guardians: draft.guardians.map((guardianItem, guardianIndex) => guardianIndex === index ? { ...guardianItem, email: event.target.value } : guardianItem) })} /></label>
                   <label><input type="checkbox" checked={item.isPrimary} onChange={() => setDraft({ ...draft, guardians: draft.guardians.map((guardianItem, guardianIndex) => ({ ...guardianItem, isPrimary: guardianIndex === index })) })} /> Primary guardian</label>

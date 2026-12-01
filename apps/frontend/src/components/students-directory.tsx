@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useAuthSession } from "@/hooks/use-auth";
 import { useAcademicYears, useClassrooms, useStudentDirectory } from "@/hooks/use-school-data";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Panel } from "@/components/ui/panel";
 import { ResourceState } from "@/components/ui/resource-state";
@@ -101,33 +102,55 @@ function SchoolStudentsDirectory({ session }: { session: AuthSession }) {
         </label>
         {canReadStructure && (
           <>
-            <label>Academic year
-              <select value={academicYearId} disabled={!years.data} onChange={(event) => { setAcademicYearId(event.target.value); resetResults(); }}>
-                <option value="">All years</option>
-                {years.data?.map((year) => <option key={year.id} value={year.id}>{year.name}</option>)}
-              </select>
-            </label>
-            <label>Class
-              <select value={classId} disabled={!classes.data} onChange={(event) => { setClassId(event.target.value); setSectionId(""); resetResults(); }}>
-                <option value="">All classes</option>
-                {classes.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-              </select>
-            </label>
-            <label>Section
-              <select value={sectionId} disabled={!selectedClass} onChange={(event) => { setSectionId(event.target.value); resetResults(); }}>
-                <option value="">All sections</option>
-                {selectedClass?.sections.map((section) => <option key={section.id} value={section.id}>{section.name}</option>)}
-              </select>
-            </label>
+            <DropdownSelect
+              label="Academic year"
+              value={academicYearId}
+              options={[
+                { value: "", label: "All years" },
+                ...(years.data ?? []).map((year) => ({ value: year.id, label: year.name })),
+              ]}
+              disabled={!years.data}
+              onChange={(value) => { setAcademicYearId(value); resetResults(); }}
+              className={styles.filterSelect}
+            />
+            <DropdownSelect
+              label="Class"
+              value={classId}
+              options={[
+                { value: "", label: "All classes" },
+                ...(classes.data ?? []).map((item) => ({ value: item.id, label: item.name })),
+              ]}
+              disabled={!classes.data}
+              onChange={(value) => { setClassId(value); setSectionId(""); resetResults(); }}
+              className={styles.filterSelect}
+            />
+            <DropdownSelect
+              label="Section"
+              value={sectionId}
+              options={[
+                { value: "", label: "All sections" },
+                ...(selectedClass?.sections ?? []).map((section) => ({ value: section.id, label: section.name })),
+              ]}
+              disabled={!selectedClass}
+              onChange={(value) => { setSectionId(value); resetResults(); }}
+              className={styles.filterSelect}
+            />
           </>
         )}
-        <label>Status
-          <select value={status} onChange={(event) => { const value = event.target.value; setStatus(value === "ACTIVE" || value === "INACTIVE" ? value : ""); resetResults(); }}>
-            <option value="">All statuses</option>
-            <option value="ACTIVE">Active</option>
-            <option value="INACTIVE">Inactive</option>
-          </select>
-        </label>
+        <DropdownSelect
+          label="Status"
+          value={status}
+          options={[
+            { value: "", label: "All statuses" },
+            { value: "ACTIVE", label: "Active" },
+            { value: "INACTIVE", label: "Inactive" },
+          ]}
+          onChange={(value) => {
+            setStatus(value === "ACTIVE" || value === "INACTIVE" ? value : "");
+            resetResults();
+          }}
+          className={styles.filterSelect}
+        />
         <button type="button" onClick={clearFilters}>Clear filters</button>
       </section>
       {canReadStructure && (

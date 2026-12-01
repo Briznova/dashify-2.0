@@ -29,6 +29,7 @@ import {
 } from "@/hooks/use-school-data";
 import { useAuthSession } from "@/hooks/use-auth";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { Icon } from "@/components/ui/icon";
 import { MetricCard } from "@/components/ui/metric-card";
 import { PageHeading } from "@/components/ui/page-heading";
@@ -637,8 +638,29 @@ function SchoolStaffDirectory() {
               <label>Phone<input value={phone} onChange={(event) => setPhone(event.target.value)} maxLength={30} /></label>
               {!editing && <label>Initial password<input type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={12} maxLength={1024} required /></label>}
               {!editing && <label>Confirm password<input type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} minLength={12} maxLength={1024} required /></label>}
-              <label>Designation<select defaultValue="Teacher"><option value="Teacher">Teacher</option></select></label>
-              <label>Department (optional)<select value={departmentId} onChange={(event) => setDepartmentId(event.target.value)} disabled={!departments.data}><option value="">No department</option>{departments.data?.filter((item) => item.isActive || item.id === departmentId).map((item) => <option key={item.id} value={item.id}>{item.name}{!item.isActive ? " (inactive)" : ""}</option>)}</select></label>
+              <DropdownSelect
+                label="Designation"
+                value="Teacher"
+                options={[{ value: "Teacher", label: "Teacher" }]}
+                onChange={() => {}}
+                className={styles.dashboardSelect}
+              />
+              <DropdownSelect
+                label="Department (optional)"
+                value={departmentId}
+                options={[
+                  { value: "", label: "No department" },
+                  ...(departments.data ?? [])
+                    .filter((item) => item.isActive || item.id === departmentId)
+                    .map((item) => ({
+                      value: item.id,
+                      label: `${item.name}${!item.isActive ? " (inactive)" : ""}`,
+                    })),
+                ]}
+                onChange={setDepartmentId}
+                disabled={!departments.data}
+                className={styles.dashboardSelect}
+              />
               <button type="submit" disabled={saveStaff.isPending || creating || !departments.data}>{saveStaff.isPending || creating ? "Saving…" : editing ? "Save changes" : "Create Teacher account"}</button>
               {editing && <button type="button" className={styles.outlineButton} onClick={resetForm}>Cancel</button>}
             </form>
@@ -665,60 +687,48 @@ function SchoolStaffDirectory() {
               className={styles.createStructureForm}
               onSubmit={(event) => void handleAssignTeacher(event)}
             >
-              <label>
-                Teacher
-                <select
-                  value={assignmentStaffId}
-                  onChange={(event) => setAssignmentStaffId(event.target.value)}
-                  required
-                >
-                  <option value="">Select a teacher</option>
-                  {(resource.data ?? [])
+              <DropdownSelect
+                label="Teacher"
+                value={assignmentStaffId}
+                options={[
+                  { value: "", label: "Select a teacher" },
+                  ...(resource.data ?? [])
                     .filter((member) => member.status === "Active")
-                    .map((member) => (
-                      <option key={member.id} value={member.id}>
-                        {member.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
-              <label>
-                Class
-                <select
-                  value={assignmentClassId}
-                  onChange={(event) => {
-                    setAssignmentClassId(event.target.value);
-                    setAssignmentSectionId("");
-                  }}
-                  required
-                >
-                  <option value="">Select a class</option>
-                  {(classrooms.data ?? [])
+                    .map((member) => ({ value: member.id, label: member.name })),
+                ]}
+                onChange={setAssignmentStaffId}
+                required
+                className={styles.dashboardSelect}
+              />
+              <DropdownSelect
+                label="Class"
+                value={assignmentClassId}
+                options={[
+                  { value: "", label: "Select a class" },
+                  ...(classrooms.data ?? [])
                     .filter((item) => item.isActive)
-                    .map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
-              <label>
-                Section (optional)
-                <select
-                  value={assignmentSectionId}
-                  onChange={(event) => setAssignmentSectionId(event.target.value)}
-                  required={isClassTeacher}
-                >
-                  <option value="">All active sections in class</option>
-                  {(assignmentClass?.sections ?? [])
+                    .map((item) => ({ value: item.id, label: item.name })),
+                ]}
+                onChange={(value) => {
+                  setAssignmentClassId(value);
+                  setAssignmentSectionId("");
+                }}
+                required
+                className={styles.dashboardSelect}
+              />
+              <DropdownSelect
+                label="Section (optional)"
+                value={assignmentSectionId}
+                options={[
+                  { value: "", label: "All active sections in class" },
+                  ...(assignmentClass?.sections ?? [])
                     .filter((section) => section.isActive)
-                    .map((section) => (
-                      <option key={section.id} value={section.id}>
-                        {section.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
+                    .map((section) => ({ value: section.id, label: section.name })),
+                ]}
+                onChange={setAssignmentSectionId}
+                required={isClassTeacher}
+                className={styles.dashboardSelect}
+              />
               <label>
                 Subject (optional)
                 <input
@@ -961,14 +971,29 @@ function ApiAttendanceDirectory() {
           <label>School date<input type="date" value={activeDate} onChange={(event) => { setDate(event.target.value); setSelectedSessionId(null); setStatuses({}); }} required /></label>
           {canManage && (
             <form className={styles.settingsGrid} onSubmit={createSession}>
-              <label>Class<select value={classId} onChange={(event) => { setClassId(event.target.value); setSectionId(""); }} required>
-                <option value="">Select a class</option>
-                {classOptions.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
-              </select></label>
-              <label>Section<select value={sectionId} onChange={(event) => setSectionId(event.target.value)} required disabled={!classId}>
-                <option value="">Select a section</option>
-                {sections.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
-              </select></label>
+              <DropdownSelect
+                label="Class"
+                value={classId}
+                options={[
+                  { value: "", label: "Select a class" },
+                  ...classOptions.map((item) => ({ value: item.id, label: item.name })),
+                ]}
+                onChange={(value) => { setClassId(value); setSectionId(""); }}
+                required
+                className={styles.dashboardSelect}
+              />
+              <DropdownSelect
+                label="Section"
+                value={sectionId}
+                options={[
+                  { value: "", label: "Select a section" },
+                  ...sections.map((item) => ({ value: item.id, label: item.name })),
+                ]}
+                onChange={setSectionId}
+                required
+                disabled={!classId}
+                className={styles.dashboardSelect}
+              />
               <button type="submit" disabled={actions.isPending || !activeDate}>{actions.isPending ? "Creating..." : "Create session"}</button>
             </form>
           )}
@@ -999,20 +1024,30 @@ function ApiAttendanceDirectory() {
                       <tbody>{roster.data.map((student) => (
                         <tr key={student.id}><td>{student.name}</td><td>{student.admissionNumber}</td><td>
                           {student.record ? student.record.status.toLowerCase() : (
-                            <select aria-label={`Attendance status for ${student.name}`} value={statuses[student.id] ?? ""} onChange={(event) => {
-                              const value = event.target.value;
-                              setStatuses((current) => {
-                                const next = { ...current };
-                                if (["PRESENT", "ABSENT", "LATE", "EXCUSED"].includes(value)) {
-                                  next[student.id] = value as AttendanceSessionRecord["status"];
-                                } else {
-                                  delete next[student.id];
-                                }
-                                return next;
-                              });
-                            }}>
-                              <option value="">Unmarked</option><option value="PRESENT">Present</option><option value="ABSENT">Absent</option><option value="LATE">Late</option><option value="EXCUSED">Excused</option>
-                            </select>
+                            <DropdownSelect
+                              label={`Attendance status for ${student.name}`}
+                              value={statuses[student.id] ?? ""}
+                              hideLabel
+                              options={[
+                                { value: "", label: "Unmarked" },
+                                { value: "PRESENT", label: "Present" },
+                                { value: "ABSENT", label: "Absent" },
+                                { value: "LATE", label: "Late" },
+                                { value: "EXCUSED", label: "Excused" },
+                              ]}
+                              onChange={(value) => {
+                                setStatuses((current) => {
+                                  const next = { ...current };
+                                  if (["PRESENT", "ABSENT", "LATE", "EXCUSED"].includes(value)) {
+                                    next[student.id] = value as AttendanceSessionRecord["status"];
+                                  } else {
+                                    delete next[student.id];
+                                  }
+                                  return next;
+                                });
+                              }}
+                              className={styles.dashboardSelect}
+                            />
                           )}
                         </td></tr>
                       ))}</tbody>
@@ -1247,8 +1282,37 @@ function MockSchoolSettings() {
             <div className={styles.settingsGrid}>
               <label>School name<input value={settings.schoolName} onChange={(event) => { setDraftSettings({ ...settings, schoolName: event.target.value }); setSaved(false); }} required /></label>
               <label>School email<input type="email" value={settings.email} onChange={(event) => { setDraftSettings({ ...settings, email: event.target.value }); setSaved(false); }} required /></label>
-              <label>School type<select value={settings.schoolType} onChange={(event) => { if (event.target.value === "private" || event.target.value === "public" || event.target.value === "charter") setDraftSettings({ ...settings, schoolType: event.target.value }); setSaved(false); }}><option value="private">Private school</option><option value="public">Public school</option><option value="charter">Charter school</option></select></label>
-              <label>School year<select value={settings.academicYear} onChange={(event) => { if (event.target.value === "2026-27" || event.target.value === "2025-26") setDraftSettings({ ...settings, academicYear: event.target.value }); setSaved(false); }}><option value="2026-27">2026–2027</option><option value="2025-26">2025–2026</option></select></label>
+              <DropdownSelect
+                label="School type"
+                value={settings.schoolType}
+                options={[
+                  { value: "private", label: "Private school" },
+                  { value: "public", label: "Public school" },
+                  { value: "charter", label: "Charter school" },
+                ]}
+                onChange={(value) => {
+                  if (value === "private" || value === "public" || value === "charter") {
+                    setDraftSettings({ ...settings, schoolType: value });
+                  }
+                  setSaved(false);
+                }}
+                className={styles.dashboardSelect}
+              />
+              <DropdownSelect
+                label="School year"
+                value={settings.academicYear}
+                options={[
+                  { value: "2026-27", label: "2026–2027" },
+                  { value: "2025-26", label: "2025–2026" },
+                ]}
+                onChange={(value) => {
+                  if (value === "2026-27" || value === "2025-26") {
+                    setDraftSettings({ ...settings, academicYear: value });
+                  }
+                  setSaved(false);
+                }}
+                className={styles.dashboardSelect}
+              />
             </div>
             {error && <div className={styles.errorState} role="alert">{error}</div>}
             <div className={styles.settingsSave}><span>{saved ? "Your school settings are saved." : "Settings are saved to the active service."}</span><button type="submit" disabled={isPending}>{isPending ? "Saving..." : "Save changes"}</button></div>

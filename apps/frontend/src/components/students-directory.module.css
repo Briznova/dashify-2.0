@@ -19,6 +19,10 @@
   font-weight: 600;
 }
 
+.filterSelect {
+  flex: 1 1 150px;
+}
+
 .filters input,
 .filters select,
 .filters button,

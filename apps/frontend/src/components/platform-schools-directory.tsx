@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { usePlatformSchools } from "@/hooks/use-school-data";
 import { useAuthSession } from "@/hooks/use-auth";
 import { MetricCard } from "@/components/ui/metric-card";
+import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Panel } from "@/components/ui/panel";
 import { ResourceState } from "@/components/ui/resource-state";
@@ -126,31 +127,30 @@ export function PlatformSchoolsDirectory({ overview = false }: { overview?: bool
         />
         {!overview && <small>Search by school name or code</small>}
       </label>
-      <label>
-        <span>School status</span>
-        <select
-          value={status}
-          onChange={(event) => {
-            const value = event.target.value;
+      <DropdownSelect
+        label="School status"
+        value={status}
+        options={[
+          { value: "all", label: "All statuses" },
+          { value: "active", label: "Active" },
+          { value: "inactive", label: "Inactive" },
+        ]}
+        onChange={(value) => {
             if (value === "all" || value === "active" || value === "inactive") {
               setStatus(value);
               setPage(1);
             }
-          }}
-        >
-          <option value="all">All statuses</option>
-          <option value="active">Active</option>
-          <option value="inactive">Inactive</option>
-        </select>
-        {!overview && <small>Filter by directory status</small>}
-      </label>
-      <label>
-        <span>Subscription</span>
-        <select disabled defaultValue="">
-          <option value="">Not connected</option>
-        </select>
-        {!overview && <small>Subscription filtering is unavailable</small>}
-      </label>
+        }}
+        description={!overview ? "Filter by directory status" : undefined}
+      />
+      <DropdownSelect
+        label="Subscription"
+        value=""
+        options={[{ value: "", label: "Not connected" }]}
+        disabled
+        onChange={() => {}}
+        description={!overview ? "Subscription filtering is unavailable" : undefined}
+      />
     </div>
   );
 

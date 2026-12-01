@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { Icon } from "@/components/ui/icon";
 import { ResourceState } from "@/components/ui/resource-state";
 import { useAuthSession } from "@/hooks/use-auth";
@@ -93,20 +94,16 @@ export function TeacherDashboardView({
                 disabled={yearSelection.years.isLoading}
               />
               {data.assignments.length > 0 && (
-                <label className={styles.classSelect}>
-                  <span>Working class</span>
-                  <select
-                    aria-label="Working class"
-                    value={selectedAssignment?.id ?? ""}
-                    onChange={(event) => setSelectedAssignmentId(event.target.value)}
-                  >
-                    {data.assignments.map((assignment) => (
-                      <option key={assignment.id} value={assignment.id}>
-                        {assignment.className} · {assignment.sectionName}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <DropdownSelect
+                  label="Working class"
+                  value={selectedAssignment?.id ?? ""}
+                  options={data.assignments.map((assignment) => ({
+                    value: assignment.id,
+                    label: `${assignment.className} · ${assignment.sectionName}`,
+                  }))}
+                  onChange={setSelectedAssignmentId}
+                  className={styles.classSelect}
+                />
               )}
             </div>
           </div>

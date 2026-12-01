@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { useAuthSession } from "@/hooks/use-auth";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Panel } from "@/components/ui/panel";
@@ -67,16 +68,22 @@ function PlatformAuditContents() {
       <PageHeading eyebrow="PLATFORM ADMINISTRATION" title="Audit log" description="Redacted platform-origin activity." />
       <p className={styles.note}>Only supported platform events are shown. School audit records and unimplemented retention controls are not included.</p>
       <Panel title="Platform events" description="Newest first. Times are shown in UTC.">
-        <label className={styles.field}>
-          Event type
-          <select value={action} onChange={(event) => {
-            const value = platformAuditActions.find((item) => item === event.target.value) ?? "";
-            setAction(value); resetPage();
-          }}>
-            <option value="">All supported events</option>
-            {platformAuditActions.map((item) => <option key={item} value={item}>{item.replaceAll("_", " ")}</option>)}
-          </select>
-        </label>
+        <DropdownSelect
+          label="Event type"
+          value={action}
+          options={[
+            { value: "", label: "All supported events" },
+            ...platformAuditActions.map((item) => ({
+              value: item,
+              label: item.replaceAll("_", " "),
+            })),
+          ]}
+          onChange={(value) => {
+            const selected = platformAuditActions.find((item) => item === value) ?? "";
+            setAction(selected); resetPage();
+          }}
+          className={styles.field}
+        />
         <div className={styles.actions}>
           <label className={styles.field}>From date (UTC)<input type="date" value={fromDate} onChange={(event) => {
             setFromDate(event.target.value); resetPage();

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Panel } from "@/components/ui/panel";
 import { ResourceState } from "@/components/ui/resource-state";
+import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { useAuthSession } from "@/hooks/use-auth";
 import { isApiMode } from "@/services";
 import {
@@ -154,22 +155,16 @@ export function TeacherResultsView() {
         )}
         {publishedAssessments.length > 0 && (
           <>
-            <label className={styles.assessmentSelect}>
-              Published assessment
-              <select
-                value={assessmentId}
-                onChange={(event) =>
-                  setSelectedAssessmentId(event.target.value)
-                }
-              >
-                {publishedAssessments.map((assessment) => (
-                  <option key={assessment.id} value={assessment.id}>
-                    {assessment.title} · {assessment.className}{" "}
-                    {assessment.sectionName}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <DropdownSelect
+              label="Published assessment"
+              value={assessmentId}
+              options={publishedAssessments.map((assessment) => ({
+                value: assessment.id,
+                label: `${assessment.title} · ${assessment.className} ${assessment.sectionName}`,
+              }))}
+              onChange={setSelectedAssessmentId}
+              className={styles.assessmentSelect}
+            />
             <ResourceState
               error={results.error}
               isLoading={results.isLoading}

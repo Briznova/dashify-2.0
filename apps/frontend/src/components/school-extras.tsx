@@ -22,6 +22,7 @@ import type {
 import { isApiMode } from "@/services";
 import { useState, type FormEvent } from "react";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { MetricCard } from "@/components/ui/metric-card";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Panel } from "@/components/ui/panel";
@@ -393,19 +394,16 @@ function ApiAcademicYears() {
         description="Configure percentage bands for an academic year. Bands must cover 0-100 without gaps or overlaps."
       >
         {resource.data && resource.data.length > 0 && (
-          <label className={styles.gradeScaleYear}>
-            Academic year
-            <select
-              value={activeScaleYearId}
-              onChange={(event) => setScaleYearId(event.target.value)}
-            >
-              {resource.data.map((year) => (
-                <option key={year.id} value={year.id}>
-                  {year.name} · {year.status}
-                </option>
-              ))}
-            </select>
-          </label>
+          <DropdownSelect
+            label="Academic year"
+            value={activeScaleYearId}
+            options={resource.data.map((year) => ({
+              value: year.id,
+              label: `${year.name} · ${year.status}`,
+            }))}
+            onChange={setScaleYearId}
+            className={styles.gradeScaleYear}
+          />
         )}
         {!resource.data?.length && !resource.isLoading && (
           <p className={styles.emptyState}>

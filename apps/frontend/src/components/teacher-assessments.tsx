@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { useState, type FormEvent } from "react";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Panel } from "@/components/ui/panel";
@@ -157,20 +158,19 @@ export function TeacherAssessmentsView() {
               </button>
             ))}
           </div>
-          <label className={styles.sectionFilter}>
-            Filter by section
-            <select
-              value={filterSectionId}
-              onChange={(event) => setFilterSectionId(event.target.value)}
-            >
-              <option value="">All assigned sections</option>
-              {assignedSections.map((section) => (
-                <option key={section.id} value={section.id}>
-                  {section.className} · {section.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <DropdownSelect
+            label="Filter by section"
+            value={filterSectionId}
+            options={[
+              { value: "", label: "All assigned sections" },
+              ...assignedSections.map((section) => ({
+                value: section.id,
+                label: `${section.className} · ${section.name}`,
+              })),
+            ]}
+            onChange={setFilterSectionId}
+            className={styles.sectionFilter}
+          />
           <ResourceState
             error={assessments.error}
             isLoading={assessments.isLoading}
@@ -304,20 +304,16 @@ export function TeacherAssessmentsView() {
                 ))}
               </div>
               <div className={styles.formGrid}>
-                <label>
-                  Class and section
-                  <select
-                    value={selectedFormSectionId}
-                    onChange={(event) => setFormSectionId(event.target.value)}
-                    required
-                  >
-                    {assignedSections.map((section) => (
-                      <option key={section.id} value={section.id}>
-                        {section.className} · {section.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <DropdownSelect
+                  label="Class and section"
+                  value={selectedFormSectionId}
+                  options={assignedSections.map((section) => ({
+                    value: section.id,
+                    label: `${section.className} · ${section.name}`,
+                  }))}
+                  onChange={setFormSectionId}
+                  required
+                />
                 <label>
                   Subject
                   <input

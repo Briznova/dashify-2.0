@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Panel } from "@/components/ui/panel";
 import { ResourceState } from "@/components/ui/resource-state";
+import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { useAuthSession } from "@/hooks/use-auth";
 import { isApiMode } from "@/services";
 import {
@@ -258,19 +259,15 @@ export function TeacherAttendanceView() {
       {assignedSections.length > 0 && yearId && (
         <>
           <div className={styles.filters}>
-            <label>
-              Class and section
-              <select
-                value={selectedSectionId}
-                onChange={(event) => setSectionId(event.target.value)}
-              >
-                {assignedSections.map((section) => (
-                  <option key={section.id} value={section.id}>
-                    {section.className} · {section.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <DropdownSelect
+              label="Class and section"
+              value={selectedSectionId}
+              options={assignedSections.map((section) => ({
+                value: section.id,
+                label: `${section.className} · ${section.name}`,
+              }))}
+              onChange={setSectionId}
+            />
             <label>
               Attendance date
               <input
