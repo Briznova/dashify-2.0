@@ -1,0 +1,328 @@
+.profilePage {
+  width: min(100%, 760px);
+  margin-inline: auto;
+}
+
+.profilePanel {
+  width: 100%;
+}
+
+.profileStack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 0 21px;
+  border-bottom: 1px solid var(--theme-border-subtle, #e6e8f0);
+}
+
+.avatar,
+.schoolMark {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--theme-tint-accent, #e9e3ff);
+  color: var(--theme-text-accent, #566df1);
+  font-weight: 700;
+}
+
+.avatar {
+  width: 52px;
+  height: 52px;
+  font-size: 16px;
+}
+
+.identityText,
+.membershipText {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+}
+
+.identityText strong,
+.membershipText strong {
+  overflow: hidden;
+  color: var(--theme-text-primary, #333951);
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.identityText span,
+.membershipText span {
+  overflow: hidden;
+  color: var(--theme-text-secondary, #788098);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.identity > :last-child {
+  margin-left: auto;
+}
+
+.group,
+.preferences {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--theme-border-subtle, #e6e8f0);
+}
+
+.sectionHeading {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 13px;
+}
+
+.sectionHeading h3 {
+  margin: 0;
+  color: var(--theme-text-primary, #333951);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.sectionHeading p {
+  margin: 0;
+  color: var(--theme-text-secondary, #788098);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.detailLabel {
+  color: var(--theme-text-secondary, #788098);
+  font-size: 12px;
+}
+
+.scopeRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 1px 0 14px;
+  border-bottom: 1px solid var(--theme-border-subtle, #edf0f5);
+}
+
+.workspaceDetails {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+}
+
+.workspaceDetails strong {
+  overflow-wrap: anywhere;
+  color: var(--theme-text-primary, #333951);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.workspaceDetails small {
+  color: var(--theme-text-secondary, #788098);
+  font-size: 12px;
+}
+
+.memberships {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.memberships li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--theme-border-subtle, #edf0f5);
+}
+
+.memberships li:last-child {
+  padding-bottom: 1px;
+  border-bottom: 0;
+}
+
+.schoolMark {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+.emptyMemberships,
+.securityNote {
+  margin: 0;
+  color: var(--theme-text-secondary, #788098);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.securityControls {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.actionButton,
+.state button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--theme-border-subtle, #d6dae5);
+  border-radius: 6px;
+  background: var(--theme-surface-main, #fff);
+  color: var(--theme-text-primary, #333951);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.actionButton:hover,
+.state button:hover {
+  background: var(--theme-surface-subtle, #f5f6fb);
+}
+
+.preferences {
+  display: grid;
+  border-bottom: 0;
+}
+
+.settingsLink,
+.appearanceRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--theme-border-subtle, #edf0f5);
+  color: var(--theme-text-primary, #333951);
+  text-decoration: none;
+}
+
+.settingsLink:hover {
+  color: var(--theme-text-accent, #566df1);
+}
+
+.preferenceIcon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--theme-surface-subtle, #f3f4fa);
+  color: var(--theme-text-accent, #566df1);
+}
+
+.preferenceText {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+}
+
+.preferenceText strong,
+.accountFooter strong {
+  color: var(--theme-text-primary, #333951);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.preferenceText small,
+.accountFooter span {
+  color: var(--theme-text-secondary, #788098);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.settingsLink > :last-child {
+  flex: 0 0 auto;
+  color: var(--theme-text-muted, #9299ac);
+}
+
+.accountFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 15px;
+}
+
+.accountFooter > div {
+  display: grid;
+  gap: 4px;
+}
+
+.signOutButton {
+  min-height: 36px;
+  flex: 0 0 auto;
+  padding: 0 13px;
+  border: 1px solid var(--theme-border-danger, #d6a3a3);
+  border-radius: 6px;
+  background: var(--theme-surface-main, #fff);
+  color: var(--theme-text-danger, #ad514b);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.signOutButton:hover {
+  background: color-mix(in srgb, var(--theme-text-danger, #ad514b) 8%, transparent);
+}
+
+.signOutButton:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.signOutError {
+  margin: 12px 0 0;
+  color: var(--theme-text-danger, #ad514b);
+  font-size: 12px;
+}
+
+.state {
+  display: flex;
+  min-height: 180px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--theme-text-secondary, #788098);
+  font-size: 14px;
+}
+
+.state p {
+  margin: 0;
+  color: var(--theme-text-danger, #ad514b);
+}
+
+@media (max-width: 560px) {
+  .identity {
+    flex-wrap: wrap;
+  }
+
+  .identity > :last-child {
+    margin-left: 65px;
+  }
+
+  .memberships li {
+    flex-wrap: wrap;
+  }
+
+  .memberships li > :last-child {
+    margin-left: 47px;
+  }
+
+  .accountFooter {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
