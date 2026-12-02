@@ -9,6 +9,7 @@ import { getDashboardRoute } from "@/lib/dashboard-route";
 import type { PasswordResetInput, SignInInput, SignUpInput } from "@/types/auth";
 import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { Icon } from "@/components/ui/icon";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import styles from "./auth-flow.module.css";
 
 type AuthMode = "sign-in" | "sign-up" | "forgot-password" | "reset-password" | "select-workspace";
@@ -48,11 +49,14 @@ function AuthFrame({ mode, children }: { mode: AuthMode; children: ReactNode }) 
       <div className={styles.pageGlow} />
       <header className={styles.header}>
         <Brand />
-        {mode === "sign-up" ? (
-          <span>{top.split("?")[0]}? <Link href="/auth/sign-in">Sign in</Link></span>
-        ) : (
-          <span>{top}</span>
-        )}
+        <div className={styles.headerActions}>
+          {mode === "sign-up" ? (
+            <span>{top.split("?")[0]}? <Link href="/auth/sign-in">Sign in</Link></span>
+          ) : (
+            <span>{top}</span>
+          )}
+          <ThemeToggle />
+        </div>
       </header>
       <div className={styles.authLayout}>
         <aside className={styles.brandPanel} aria-label="Dashify school workspace">

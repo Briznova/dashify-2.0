@@ -5,16 +5,16 @@
   gap: 12px;
   margin-bottom: 16px;
   padding: 16px;
-  border: 1px solid #e9ebf2;
+  border: 1px solid var(--theme-border-subtle, #e9ebf2);
   border-radius: 8px;
-  background: #fff;
+  background: var(--theme-surface-main, #fff);
 }
 
 .filters label {
   display: grid;
   flex: 1 1 150px;
   gap: 6px;
-  color: #4a5269;
+  color: var(--theme-text-primary, #4a5269);
   font-size: 13px;
   font-weight: 600;
 }
@@ -30,10 +30,10 @@
   min-width: 0;
   min-height: 38px;
   padding: 0 10px;
-  border: 1px solid #dfe3ed;
+  border: 1px solid var(--theme-border-subtle, #dfe3ed);
   border-radius: 7px;
-  background: #fff;
-  color: #30364e;
+  background: var(--theme-surface-main, #fff);
+  color: var(--theme-text-primary, #30364e);
 }
 
 .filters button,
@@ -44,7 +44,7 @@
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(250px, 300px);
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
@@ -57,12 +57,13 @@
   padding: 4px;
   border: 0;
   background: transparent;
-  color: #4058df;
+  color: var(--theme-text-accent, #4058df);
+  text-decoration: none;
   text-align: left;
 }
 
-.selectStudent small { color: #81889a; }
-.selectStudent[aria-pressed="true"] { text-decoration: underline; }
+.selectStudent small { color: var(--theme-text-secondary, #81889a); }
+.selectStudent:hover strong { text-decoration: underline; }
 
 .pagination {
   display: flex;
@@ -70,18 +71,12 @@
   align-items: center;
   gap: 10px;
   margin-top: 12px;
-  color: #4a5269;
+  color: var(--theme-text-primary, #4a5269);
   font-size: 13px;
 }
 
 .pagination div { display: flex; gap: 8px; }
 .pagination button:disabled { cursor: not-allowed; opacity: .5; }
-
-.preview h3 { margin: 0 0 16px; }
-.preview dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px; }
-.preview dt { color: #81889a; }
-.preview dd { margin: 0; overflow-wrap: anywhere; }
-.preview p { color: #81889a; font-size: 12px; line-height: 1.5; }
 
 .primaryButton {
   display: inline-flex;
@@ -90,12 +85,8 @@
   justify-content: center;
   padding: 0 16px;
   border-radius: 12px;
-  background: #4058df;
-  color: #fff;
+  background: var(--theme-background-accent, #4058df);
+  color: var(--theme-text-inverse, #fff);
   font-size: 14px;
   font-weight: 600;
-}
-
-@media (max-width: 900px) {
-  .layout { grid-template-columns: minmax(0, 1fr); }
 }

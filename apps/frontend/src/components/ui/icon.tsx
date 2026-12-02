@@ -30,7 +30,9 @@ export type IconName =
   | "info"
   | "lock"
   | "arrowLeft"
-  | "refresh";
+  | "refresh"
+  | "sun"
+  | "moon";
 
 const iconShapes: Record<IconName, ReactNode> = {
   layoutDashboard: <><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" /></>,
@@ -63,6 +65,8 @@ const iconShapes: Record<IconName, ReactNode> = {
   lock: <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2" /></>,
   arrowLeft: <><path d="M20 12H5m6 6-6-6 6-6" /></>,
   refresh: <><path d="M20 7v5h-5M4 17v-5h5" /><path d="M5.5 9a7 7 0 0 1 11.6-2.6L20 12M4 12l2.9 5.6A7 7 0 0 0 18.5 15" /></>,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></>,
+  moon: <path d="M20.6 15.2A8.7 8.7 0 0 1 8.8 3.4 8.8 8.8 0 1 0 20.6 15.2Z" />,
 };
 
 type IconProps = {

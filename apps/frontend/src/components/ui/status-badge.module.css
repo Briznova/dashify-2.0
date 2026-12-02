@@ -11,26 +11,26 @@
 }
 
 .success {
-  background: #eaf8f1;
-  color: #287c58;
+  background: var(--theme-surface-subtle, #eaf8f1);
+  color: var(--theme-text-success, #287c58);
 }
 
 .warning {
-  background: #fff4e8;
-  color: #a9652e;
+  background: var(--theme-tint-warning, #fff4e8);
+  color: var(--theme-text-warning, #a9652e);
 }
 
 .info {
-  background: #eef2ff;
-  color: #4d61cc;
+  background: var(--theme-tint-accent, #eef2ff);
+  color: var(--theme-text-accent, #4d61cc);
 }
 
 .neutral {
-  background: #f0f1f5;
-  color: #697187;
+  background: var(--theme-surface-subtle, #f0f1f5);
+  color: var(--theme-text-secondary, #697187);
 }
 
 .danger {
-  background: #fff0ef;
-  color: #b94f45;
+  background: var(--theme-tint-danger, #fff0ef);
+  color: var(--theme-text-danger, #b94f45);
 }

@@ -23,7 +23,7 @@
   justify-content: space-between;
   gap: 14px;
   padding: 16px 0;
-  border-top: 1px solid #eff1f6;
+  border-top: 1px solid var(--theme-border-subtle, #eff1f6);
 }
 
 .actionBody {
@@ -33,20 +33,20 @@
 }
 
 .actionBody strong {
-  color: #333a53;
+  color: var(--theme-text-primary, #333a53);
   font-size: 14px;
   font-weight: 600;
 }
 
 .actionBody p {
   margin: 0;
-  color: #697188;
+  color: var(--theme-text-secondary, #697188);
   font-size: 14px;
   line-height: 1.5;
 }
 
 .actionBody > span {
-  color: #8a91a3;
+  color: var(--theme-text-secondary, #8a91a3);
   font-size: 13px;
 }
 
@@ -56,14 +56,14 @@
   gap: 12px;
   margin-top: 18px;
   padding: 16px 18px;
-  border: 1px solid #e8eafc;
+  border: 1px solid var(--theme-border-subtle, #e8eafc);
   border-radius: 10px;
-  background: linear-gradient(110deg, #f7f8ff, #fff);
-  color: #6471b1;
+  background: linear-gradient(110deg, var(--theme-surface-subtle, #f7f8ff), var(--theme-surface-main, #fff));
+  color: var(--theme-text-accent, #6471b1);
 }
 
 .portalHint > span {
-  color: #6776e4;
+  color: var(--theme-text-accent, #6776e4);
   font-size: 18px;
 }
 
@@ -74,7 +74,100 @@
 }
 
 .portalHint strong {
-  color: #48558f;
+  color: var(--theme-text-accent, #48558f);
+}
+
+.academicYearCreateHeading,
+.academicYearCreateLayout {
+  width: min(100%, 1120px);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.academicYearCreateHeading {
+  margin-bottom: 24px;
+}
+
+.academicYearCreateHeading > header {
+  margin-bottom: 0;
+}
+
+.academicYearCreateLayout {
+  margin-bottom: 16px;
+}
+
+.academicYearsTable {
+  margin-top: 20px;
+}
+
+.academicYearCreatePanel {
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.academicYearCreatePanel > header {
+  padding-bottom: 14px;
+}
+
+.academicYearCreatePanel > header h2 {
+  font-size: 17px;
+}
+
+.academicYearPageActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.academicYearBackLink {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--theme-border-subtle, #e8eaf0);
+  border-radius: 10px;
+  color: var(--theme-text-secondary, #737b91);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.academicYearBackLink:hover {
+  border-color: var(--theme-border-accent, #dfe4ff);
+  background: var(--theme-surface-accent, #f3f5ff);
+  color: var(--theme-text-accent, #4058df);
+}
+
+.academicYearBackLink:focus-visible {
+  outline: 2px solid var(--theme-border-accent, #6678f3);
+  outline-offset: 2px;
+}
+
+.createYearLink {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid var(--theme-border-accent, #4058df);
+  border-radius: 12px;
+  background: var(--theme-background-accent, #4058df);
+  color: var(--theme-text-inverse, #fff);
+  box-shadow: 0 2px 4px rgba(48, 72, 202, .18);
+  font-size: 14px;
+  font-weight: var(--weight-semibold);
+  transition: background .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+
+.createYearLink:hover {
+  background: var(--theme-background-accent, #3048ca);
+  box-shadow: 0 5px 12px rgba(48, 72, 202, .24);
+  transform: translateY(-1px);
+}
+
+.academicYearCreated {
+  margin: 14px 0 0;
+  color: var(--theme-text-success, #34946b);
+  font-size: 13px;
 }
 
 .personCell {
@@ -83,17 +176,17 @@
 }
 
 .personCell strong {
-  color: #424961;
+  color: var(--theme-text-primary, #424961);
   font-weight: 600;
 }
 
 .personCell small {
-  color: #858da0;
+  color: var(--theme-text-secondary, #858da0);
   font-size: 13px;
 }
 
 .amount {
-  color: #30364e;
+  color: var(--theme-text-primary, #30364e);
   font-weight: 600;
 }
 
@@ -107,7 +200,7 @@
 .createYearForm label {
   display: grid;
   gap: 6px;
-  color: #646c82;
+  color: var(--theme-text-secondary, #646c82);
   font-size: 12px;
   font-weight: 600;
 }
@@ -116,10 +209,10 @@
   min-width: 0;
   height: 36px;
   padding: 0 10px;
-  border: 1px solid #e8eaf0;
+  border: 1px solid var(--theme-border-subtle, #e8eaf0);
   border-radius: 6px;
-  background: #fff;
-  color: #454c62;
+  background: var(--theme-surface-main, #fff);
+  color: var(--theme-text-primary, #454c62);
   font: inherit;
 }
 
@@ -128,8 +221,8 @@
   padding: 0 14px;
   border: 0;
   border-radius: 6px;
-  background: #5666d8;
-  color: #fff;
+  background: var(--theme-background-accent, #5666d8);
+  color: var(--theme-text-inverse, #fff);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -143,10 +236,10 @@
 .yearActionButton {
   min-height: 32px;
   padding: 0 10px;
-  border: 1px solid #dfe3f3;
+  border: 1px solid var(--theme-border-subtle, #dfe3f3);
   border-radius: 6px;
-  background: #fff;
-  color: #48558f;
+  background: var(--theme-surface-main, #fff);
+  color: var(--theme-text-accent, #48558f);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -159,7 +252,7 @@
 
 .lifecycleHint {
   margin: 12px 0;
-  color: #697188;
+  color: var(--theme-text-secondary, #697188);
   font-size: 13px;
 }
 
@@ -167,7 +260,7 @@
 .gradeBandRow label {
   display: grid;
   gap: 6px;
-  color: #646c82;
+  color: var(--theme-text-secondary, #646c82);
   font-size: 12px;
   font-weight: 600;
 }
@@ -182,9 +275,9 @@
   min-width: 0;
   min-height: 36px;
   padding: 0 10px;
-  border: 1px solid #e8eaf0;
+  border: 1px solid var(--theme-border-subtle, #e8eaf0);
   border-radius: 6px;
-  color: #454c62;
+  color: var(--theme-text-primary, #454c62);
   font: inherit;
 }
 
@@ -199,9 +292,9 @@
   align-items: end;
   gap: 12px;
   padding: 12px;
-  border: 1px solid #eceef4;
+  border: 1px solid var(--theme-border-subtle, #eceef4);
   border-radius: 8px;
-  background: #fcfcfe;
+  background: var(--theme-surface-main, #fcfcfe);
 }
 
 .gradeScaleActions {
@@ -217,8 +310,8 @@
   padding: 0 14px;
   border: 0;
   border-radius: 6px;
-  background: #5265de;
-  color: #fff;
+  background: var(--theme-background-accent, #5265de);
+  color: var(--theme-text-inverse, #fff);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -226,9 +319,9 @@
 
 .gradeScaleActions .addGradeBand,
 .removeGradeBand {
-  border: 1px solid #dfe3ef;
-  background: #fff;
-  color: #46506a;
+  border: 1px solid var(--theme-border-subtle, #dfe3ef);
+  background: var(--theme-surface-main, #fff);
+  color: var(--theme-text-primary, #46506a);
 }
 
 .gradeScaleActions button:disabled,
@@ -239,7 +332,7 @@
 
 .gradeScaleError,
 .emptyState {
-  color: #8a4860;
+  color: var(--theme-text-purple, #8a4860);
   font-size: 13px;
 }
 

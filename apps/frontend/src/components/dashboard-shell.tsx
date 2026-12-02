@@ -22,6 +22,7 @@ import {
 } from "@/hooks/use-school-data";
 import type { UserRole } from "@/types/auth";
 import { Icon } from "./ui/icon";
+import { ThemeToggle } from "./ui/theme-toggle";
 
 function Logo() {
   return (
@@ -629,6 +630,7 @@ export function DashboardShell({
             )}
           </div>
           <div className={styles.topbarActions}>
+            <ThemeToggle />
             {role === "teacher" && <TeacherHeaderMeta />}
             {role === "teacher" && isApiMode ? (
               <div className={styles.notificationWrap}>

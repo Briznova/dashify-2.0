@@ -10,13 +10,13 @@
 
 .breadcrumb {
   margin: 0 0 2px;
-  color: #9199a9;
+  color: var(--theme-text-muted, #9199a9);
   font-size: 12px;
 }
 
 .intro h1 {
   margin: 0;
-  color: #172033;
+  color: var(--theme-text-primary, #172033);
   font-size: clamp(27px, 2.4vw, 32px);
   font-weight: 700;
   letter-spacing: -.8px;
@@ -25,14 +25,14 @@
 
 .intro > p:last-child {
   margin: 0;
-  color: #7d8798;
+  color: var(--theme-text-secondary, #7d8798);
   font-size: 14px;
   line-height: 1.5;
 }
 
 .sectionEyebrow {
   margin: 0 0 5px;
-  color: #8b94a5;
+  color: var(--theme-text-secondary, #8b94a5);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .09em;
@@ -42,9 +42,9 @@
 .noticeCard {
   min-width: 0;
   padding: 19px 21px;
-  border: 1px solid #e5e9f0;
+  border: 1px solid var(--theme-border-subtle, #e5e9f0);
   border-radius: 11px;
-  background: #fff;
+  background: var(--theme-surface-main, #fff);
 }
 
 .classHeading {
@@ -65,7 +65,7 @@
 .tasksHeading h2,
 .noticeHeading h2 {
   margin: 0;
-  color: #202a3d;
+  color: var(--theme-text-primary, #202a3d);
   font-size: 16px;
   font-weight: 650;
 }
@@ -74,7 +74,7 @@
   display: grid;
   width: min(320px, 48%);
   gap: 6px;
-  color: #667185;
+  color: var(--theme-text-secondary, #667185);
   font-size: 11px;
   font-weight: 600;
 }
@@ -83,10 +83,10 @@
   width: 100%;
   min-height: 38px;
   padding: 7px 10px;
-  border: 1px solid #dfe4ed;
+  border: 1px solid var(--theme-border-subtle, #dfe4ed);
   border-radius: 7px;
-  background: #fff;
-  color: #283247;
+  background: var(--theme-surface-main, #fff);
+  color: var(--theme-text-primary, #283247);
   font: inherit;
   font-size: 12px;
 }
@@ -98,19 +98,19 @@
   gap: 24px;
   margin-top: 20px;
   padding-top: 17px;
-  border-top: 1px solid #eef0f4;
+  border-top: 1px solid var(--theme-border-subtle, #eef0f4);
 }
 
 .enrollment {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  color: #788294;
+  color: var(--theme-text-secondary, #788294);
   font-size: 12px;
 }
 
 .enrollment strong {
-  color: #28334a;
+  color: var(--theme-text-primary, #28334a);
   font-size: 27px;
   font-weight: 700;
   letter-spacing: -.5px;
@@ -119,18 +119,18 @@
 .assignmentDetails {
   display: grid;
   gap: 4px;
-  color: #7b8494;
+  color: var(--theme-text-secondary, #7b8494);
   font-size: 12px;
 }
 
 .assignmentDetails strong {
-  color: #30394b;
+  color: var(--theme-text-primary, #30394b);
   font-size: 13px;
   font-weight: 650;
 }
 
 .assignmentDetails small {
-  color: #858e9f;
+  color: var(--theme-text-secondary, #858e9f);
   font-size: 11px;
 }
 
@@ -138,8 +138,8 @@
   margin: 18px 0 0;
   padding: 15px;
   border-radius: 7px;
-  background: #f7f8fb;
-  color: #788294;
+  background: var(--theme-surface-subtle, #f7f8fb);
+  color: var(--theme-text-secondary, #788294);
   font-size: 13px;
 }
 
@@ -156,7 +156,7 @@
 }
 
 .todayDate {
-  color: #838c9c;
+  color: var(--theme-text-secondary, #838c9c);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -174,9 +174,9 @@
   align-content: start;
   gap: 8px;
   padding: 16px 15px;
-  border: 1px solid #e4e8ef;
+  border: 1px solid var(--theme-border-subtle, #e4e8ef);
   border-radius: 10px;
-  background: #fff;
+  background: var(--theme-surface-main, #fff);
   color: inherit;
   text-decoration: none;
   transition: border-color 140ms ease, box-shadow 140ms ease,
@@ -186,7 +186,7 @@
 .quickAction:hover,
 .quickAction:focus-visible {
   transform: translateY(-1px);
-  border-color: #b6c8f5;
+  border-color: var(--theme-border-subtle, #b6c8f5);
   box-shadow: 0 5px 16px rgba(37, 69, 136, .08);
 }
 
@@ -199,34 +199,34 @@
 }
 
 .attendanceIcon {
-  background: #eef4ff;
-  color: #386ce2;
+  background: var(--theme-tint-accent, #eef4ff);
+  color: var(--theme-text-accent, #386ce2);
 }
 
 .assignmentIcon {
-  background: #f2efff;
-  color: #755de5;
+  background: var(--theme-tint-accent, #f2efff);
+  color: var(--theme-text-accent, #755de5);
 }
 
 .examIcon {
-  background: #fff4e9;
-  color: #dc8c38;
+  background: var(--theme-tint-warning, #fff4e9);
+  color: var(--theme-text-warning, #dc8c38);
 }
 
 .resultsIcon {
-  background: #eaf8f1;
-  color: #39956d;
+  background: var(--theme-surface-subtle, #eaf8f1);
+  color: var(--theme-text-success, #39956d);
 }
 
 .quickAction strong {
   align-self: center;
-  color: #283247;
+  color: var(--theme-text-primary, #283247);
   font-size: 13px;
   font-weight: 650;
 }
 
 .quickAction > span:nth-last-child(2) {
-  color: #7c8697;
+  color: var(--theme-text-secondary, #7c8697);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -235,7 +235,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #2863e9;
+  color: var(--theme-text-accent, #2863e9);
   font-size: 11px;
   font-weight: 600;
   text-decoration: none;
@@ -271,14 +271,14 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 8px;
-  background: #fff4e9;
-  color: #d58335;
+  background: var(--theme-tint-warning, #fff4e9);
+  color: var(--theme-text-warning, #d58335);
 }
 
 .latestNotice {
   padding: 14px 15px;
   border-radius: 8px;
-  background: #f8f9fc;
+  background: var(--theme-surface-subtle, #f8f9fc);
 }
 
 .latestNoticeHeading {
@@ -291,7 +291,7 @@
 .latestNotice h3 {
   overflow: hidden;
   margin: 0;
-  color: #30394b;
+  color: var(--theme-text-primary, #30394b);
   font-size: 13px;
   font-weight: 650;
   text-overflow: ellipsis;
@@ -299,7 +299,7 @@
 
 .latestNotice time {
   flex: 0 0 auto;
-  color: #858e9f;
+  color: var(--theme-text-secondary, #858e9f);
   font-size: 10px;
 }
 
@@ -307,7 +307,7 @@
   display: -webkit-box;
   overflow: hidden;
   margin: 7px 0 0;
-  color: #6f7a8d;
+  color: var(--theme-text-secondary, #6f7a8d);
   font-size: 12px;
   line-height: 1.55;
   -webkit-box-orient: vertical;
@@ -316,7 +316,7 @@
 
 .noticeState {
   margin: 0;
-  color: #788294;
+  color: var(--theme-text-secondary, #788294);
   font-size: 12px;
 }
 
@@ -325,16 +325,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #a83232;
+  color: var(--theme-text-danger, #a83232);
   font-size: 12px;
 }
 
 .noticeError button {
   padding: 5px 9px;
-  border: 1px solid #e4b7b7;
+  border: 1px solid var(--theme-border-subtle, #e4b7b7);
   border-radius: 6px;
-  background: #fff;
-  color: #9c3434;
+  background: var(--theme-surface-main, #fff);
+  color: var(--theme-text-danger, #9c3434);
   font: inherit;
   cursor: pointer;
 }
