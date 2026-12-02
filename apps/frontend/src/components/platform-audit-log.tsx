@@ -82,7 +82,7 @@ function PlatformAuditContents() {
             const selected = platformAuditActions.find((item) => item === value) ?? "";
             setAction(selected); resetPage();
           }}
-          className={styles.field}
+          className={`${styles.field} ${styles.eventTypeFilter}`}
         />
         <div className={styles.actions}>
           <label className={styles.field}>From date (UTC)<input type="date" value={fromDate} onChange={(event) => {

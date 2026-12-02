@@ -21,8 +21,10 @@ import type {
 } from "@/types/school";
 import { isApiMode } from "@/services";
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { DropdownSelect } from "@/components/ui/dropdown-select";
+import { Icon } from "@/components/ui/icon";
 import { MetricCard } from "@/components/ui/metric-card";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Panel } from "@/components/ui/panel";
@@ -222,7 +224,7 @@ function MockAcademicsDirectory() {
   );
 }
 
-function ApiAcademicYears() {
+function ApiAcademicYears({ createMode = false }: { createMode?: boolean }) {
   const resource = useAcademicYears();
   const { session } = useAuthSession();
   const { create, isPending, error } = useCreateAcademicYear();
@@ -231,6 +233,7 @@ function ApiAcademicYears() {
   const [name, setName] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [created, setCreated] = useState(false);
   const [scaleYearId, setScaleYearId] = useState("");
   const [bandsByYear, setBandsByYear] = useState<
     Record<string, TeacherGradeBand[]>
@@ -243,7 +246,7 @@ function ApiAcademicYears() {
     scaleYearId ||
     resource.data?.find((year) => year.status === "ACTIVE")?.id ||
     "";
-  const gradeScale = useGradeScale(activeScaleYearId);
+  const gradeScale = useGradeScale(createMode ? "" : activeScaleYearId);
   const bands =
     bandsByYear[activeScaleYearId] ??
     gradeScale.data?.bands.map((band) => ({ ...band })) ??
@@ -265,11 +268,13 @@ function ApiAcademicYears() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setCreated(false);
     const year = await create({ name: name.trim(), startDate, endDate });
     if (year) {
       setName("");
       setStartDate("");
       setEndDate("");
+      setCreated(true);
       resource.refresh();
     }
   }
@@ -365,31 +370,75 @@ function ApiAcademicYears() {
 
   return (
     <>
-      <PageHeading eyebrow="SCHOOL ACADEMICS" title="Academic years" description="Create draft years, activate them within their dates, and complete active years after they end." />
-      {canCreate && (
-        <Panel title="Create academic year" description="New years start as drafts. Date ranges must be valid and cannot overlap another draft or active year.">
-          <form className={styles.createYearForm} onSubmit={handleSubmit}>
-            <label>Year name<input value={name} onChange={(event) => setName(event.target.value)} required maxLength={80} /></label>
-            <label>Start date<input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} required /></label>
-            <label>End date<input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} min={startDate || undefined} required /></label>
-            <button type="submit" disabled={isPending}>{isPending ? "Creating..." : "Create year"}</button>
-          </form>
-          {error && <p role="alert">{error}</p>}
-        </Panel>
+      {createMode ? (
+        <div className={styles.academicYearCreateHeading}>
+          <PageHeading
+            eyebrow="SCHOOL ACADEMICS"
+            title="Create academic year"
+            description="Set the year name and date range. New years start as drafts."
+          >
+            <div className={styles.academicYearPageActions}>
+              <Link
+                className={styles.academicYearBackLink}
+                href="/dashboard/academics"
+                aria-label="Back to academics"
+                title="Back to academics"
+              >
+                <Icon name="arrowLeft" size={19} />
+              </Link>
+            </div>
+          </PageHeading>
+        </div>
+      ) : (
+        <PageHeading
+          eyebrow="SCHOOL ACADEMICS"
+          title="Academic years"
+          description="Create draft years, activate them within their dates, and complete active years after they end."
+        >
+          {canCreate && (
+            <div className={styles.academicYearPageActions}>
+              <Link className={styles.createYearLink} href="/dashboard/academics/new">
+                Create academic year
+              </Link>
+            </div>
+          )}
+        </PageHeading>
+      )}
+      {createMode && canCreate && (
+        <div className={styles.academicYearCreateLayout}>
+          <Panel
+            className={styles.academicYearCreatePanel}
+            title="Academic year details"
+            description="Date ranges must be valid and cannot overlap another draft or active year."
+          >
+            <form className={styles.createYearForm} onSubmit={handleSubmit}>
+              <label>Year name<input value={name} onChange={(event) => setName(event.target.value)} required maxLength={80} /></label>
+              <label>Start date<input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} required /></label>
+              <label>End date<input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} min={startDate || undefined} required /></label>
+              <button type="submit" disabled={isPending}>{isPending ? "Creating..." : "Create academic year"}</button>
+            </form>
+            {error && <p className={styles.gradeScaleError} role="alert">{error}</p>}
+            {created && (
+              <p className={styles.academicYearCreated} role="status">
+                Academic year created successfully.
+              </p>
+            )}
+          </Panel>
+        </div>
       )}
       {!canCreate && <p className={styles.portalHint}>You have read-only access to academic years.</p>}
-      {lifecycle.error && (
+      {!createMode && lifecycle.error && (
         <p className={styles.gradeScaleError} role="alert">
           {lifecycle.error}
         </p>
       )}
-      {hasActiveYear && resource.data?.some((year) => year.status === "DRAFT") && (
+      {!createMode && hasActiveYear && resource.data?.some((year) => year.status === "DRAFT") && (
         <p className={styles.lifecycleHint}>
           Complete the active academic year after its end date before activating
           another year.
         </p>
       )}
-      <Panel
+      {!createMode && <Panel
         title="Grading scale"
         description="Configure percentage bands for an academic year. Bands must cover 0-100 without gaps or overlaps."
       >
@@ -533,21 +582,29 @@ function ApiAcademicYears() {
             )}
           </>
         )}
-      </Panel>
-      <DataTable
-        title="Academic years"
-        description="Academic periods configured for the active school."
-        rows={resource.data ?? []}
-        columns={columns}
-        isLoading={resource.isLoading}
-        error={resource.error}
-        onRetry={resource.refresh}
-        searchText={(row) => `${row.name} ${row.status} ${row.startDate} ${row.endDate}`}
-      />
+      </Panel>}
+      {!createMode && (
+        <div className={styles.academicYearsTable}>
+          <DataTable
+            title="Academic years"
+            description="Academic periods configured for the active school."
+            rows={resource.data ?? []}
+            columns={columns}
+            isLoading={resource.isLoading}
+            error={resource.error}
+            onRetry={resource.refresh}
+            searchText={(row) => `${row.name} ${row.status} ${row.startDate} ${row.endDate}`}
+          />
+        </div>
+      )}
     </>
   );
 }
 
 export function AcademicsDirectory() {
   return isApiMode ? <ApiAcademicYears /> : <MockAcademicsDirectory />;
+}
+
+export function AcademicYearCreatePage() {
+  return isApiMode ? <ApiAcademicYears createMode /> : <MockAcademicsDirectory />;
 }

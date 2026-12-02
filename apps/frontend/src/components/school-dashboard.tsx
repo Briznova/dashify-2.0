@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   useAcademicReports,
   useAttendanceActions,
@@ -153,7 +153,7 @@ function EnrollmentChart({ data, points }: { data: ReturnType<typeof useSchoolOv
       <div className={styles.chart} role="img" aria-label="Student enrollment chart">
         <div className={styles.chartGrid} />
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <polyline points={points} fill="none" stroke="#5873ef" strokeWidth="2.2" vectorEffect="non-scaling-stroke" />
+          <polyline points={points} fill="none" stroke="currentColor" strokeWidth="2.2" vectorEffect="non-scaling-stroke" />
         </svg>
         <div className={styles.chartMonths}>{data.enrollment.map((point) => <span key={point.month}>{point.month}</span>)}</div>
       </div>
@@ -463,7 +463,17 @@ export function StaffDirectory() {
   return <SchoolStaffDirectory key={session?.activeSchool?.id ?? "no-school"} />;
 }
 
-function SchoolStaffDirectory() {
+export function StaffManagement() {
+  const { session } = useAuthSession();
+  return (
+    <SchoolStaffDirectory
+      key={session?.activeSchool?.id ?? "no-school"}
+      managementMode
+    />
+  );
+}
+
+function SchoolStaffDirectory({ managementMode = false }: { managementMode?: boolean }) {
   const resource = useStaff();
   const { session } = useAuthSession();
   const canManage = Boolean(session?.scope === "school" && session.activeWorkspaceRole === "school_admin" && session.permissionKeys.includes("staff.manage"));
@@ -472,18 +482,25 @@ function SchoolStaffDirectory() {
   const teacherActions = useTeacherActions();
   const assignments = useTeacherAssignments(canManage);
   const classrooms = useClassrooms(isApiMode && canManage);
-  const [editing, setEditing] = useState<StaffMember | null>(null);
-  const [employeeCode, setEmployeeCode] = useState("");
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+  const [editingStaffId, setEditingStaffId] = useState<string | null>(() =>
+    typeof window === "undefined"
+      ? null
+      : new URLSearchParams(window.location.search).get("edit"),
+  );
+  const editing = resource.data?.find((member) => member.id === editingStaffId) ?? null;
+  const [employeeCode, setEmployeeCode] = useState<string | null>(null);
+  const [firstName, setFirstName] = useState<string | null>(null);
+  const [lastName, setLastName] = useState<string | null>(null);
+  const [email, setEmail] = useState<string | null>(null);
+  const [phone, setPhone] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [departmentId, setDepartmentId] = useState("");
+  const [departmentId, setDepartmentId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [created, setCreated] = useState(false);
+  const [createdTeacher, setCreatedTeacher] = useState<StaffMember | null>(null);
+  const assignmentStepRef = useRef<HTMLDivElement>(null);
   const [assignmentStaffId, setAssignmentStaffId] = useState("");
   const [assignmentClassId, setAssignmentClassId] = useState("");
   const [assignmentSectionId, setAssignmentSectionId] = useState("");
@@ -492,29 +509,44 @@ function SchoolStaffDirectory() {
   const assignmentClass = classrooms.data?.find(
     (item) => item.id === assignmentClassId,
   );
+  const activeStaff = (resource.data ?? []).filter((member) => member.status === "Active");
+  const assignmentTeachers = createdTeacher?.status === "Active" && !activeStaff.some((member) => member.id === createdTeacher.id)
+    ? [...activeStaff, createdTeacher]
+    : activeStaff;
+  const employeeCodeValue = employeeCode ?? editing?.employeeCode ?? "";
+  const firstNameValue = firstName ?? editing?.firstName ?? editing?.name.split(" ")[0] ?? "";
+  const lastNameValue = lastName ?? editing?.lastName ?? "";
+  const emailValue = email ?? editing?.email ?? "";
+  const phoneValue = phone ?? editing?.phone ?? "";
+  const departmentIdValue = departmentId ?? editing?.departmentId ?? "";
   const departments = useDepartments(session?.activeSchool?.id, isApiMode && canManage);
 
   function resetForm() {
-    setEditing(null);
-    setEmployeeCode("");
-    setFirstName("");
-    setLastName("");
-    setEmail("");
-    setPhone("");
+    setEditingStaffId(null);
+    setEmployeeCode(null);
+    setFirstName(null);
+    setLastName(null);
+    setEmail(null);
+    setPhone(null);
     setPassword("");
     setConfirmPassword("");
-    setDepartmentId("");
+    setDepartmentId(null);
     setCreateError(null);
+    if (typeof window !== "undefined" && window.location.search.includes("edit=")) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("edit");
+      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    }
   }
 
   function editStaff(row: StaffMember) {
-    setEditing(row);
-    setEmployeeCode(row.employeeCode ?? "");
-    setFirstName(row.firstName ?? row.name.split(" ")[0] ?? "");
-    setLastName(row.lastName ?? "");
-    setEmail(row.email);
-    setPhone(row.phone ?? "");
-    setDepartmentId(row.departmentId ?? "");
+    setEditingStaffId(row.id);
+    setEmployeeCode(null);
+    setFirstName(null);
+    setLastName(null);
+    setEmail(null);
+    setPhone(null);
+    setDepartmentId(null);
     setPassword("");
     setConfirmPassword("");
     setCreateError(null);
@@ -525,13 +557,13 @@ function SchoolStaffDirectory() {
     event.preventDefault();
     if (creating) return;
     const input: UpdateStaffInput = {
-      employeeCode: employeeCode.trim() || undefined,
-      firstName: firstName.trim() || undefined,
-      lastName: lastName.trim() || undefined,
-      email: email.trim() || undefined,
-      phone: phone.trim() || undefined,
+      employeeCode: employeeCodeValue.trim() || undefined,
+      firstName: firstNameValue.trim() || undefined,
+      lastName: lastNameValue.trim() || undefined,
+      email: emailValue.trim() || undefined,
+      phone: phoneValue.trim() || undefined,
       designation: "Teacher",
-      departmentId: departmentId || null,
+      departmentId: departmentIdValue || null,
     };
     if (editing) {
       const saved = await saveStaff.save(editing.id, input);
@@ -548,14 +580,19 @@ function SchoolStaffDirectory() {
     setCreateError(null);
     setCreated(false);
     try {
-      await schoolService.createTeacherAccount({
-        employeeCode: employeeCode.trim(), firstName: firstName.trim(),
-        lastName: lastName.trim() || undefined, email: email.trim(), password,
-        phone: phone.trim() || undefined, departmentId: departmentId || undefined,
+      const newTeacher = await schoolService.createTeacherAccount({
+        employeeCode: employeeCodeValue.trim(), firstName: firstNameValue.trim(),
+        lastName: lastNameValue.trim() || undefined, email: emailValue.trim(), password,
+        phone: phoneValue.trim() || undefined, departmentId: departmentIdValue || undefined,
       });
       resetForm();
+      setCreatedTeacher(newTeacher);
+      setAssignmentStaffId(newTeacher.id);
       setCreated(true);
       resource.refresh();
+      window.requestAnimationFrame(() => {
+        assignmentStepRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     } catch (reason) {
       setCreateError(reason instanceof Error ? reason.message : "Unable to create the Teacher account.");
     } finally {
@@ -572,7 +609,10 @@ function SchoolStaffDirectory() {
     ) {
       return;
     }
-    if (await deactivateStaff.deactivate(row.id)) resource.refresh();
+    if (await deactivateStaff.deactivate(row.id)) {
+      if (createdTeacher?.id === row.id) setCreatedTeacher(null);
+      resource.refresh();
+    }
   }
 
   async function handleAssignTeacher(event: FormEvent<HTMLFormElement>) {
@@ -603,9 +643,18 @@ function SchoolStaffDirectory() {
           heading: "ACTIONS",
           render: (row: StaffMember) => (
             <div className={styles.pageActions}>
-              <button type="button" className={styles.outlineButton} onClick={() => editStaff(row)}>
-                Edit
-              </button>
+              {managementMode ? (
+                <button type="button" className={styles.outlineButton} onClick={() => editStaff(row)}>
+                  Edit
+                </button>
+              ) : (
+                <Link
+                  className={styles.outlineButton}
+                  href={`/dashboard/staff/manage?edit=${encodeURIComponent(row.id)}`}
+                >
+                  Edit
+                </Link>
+              )}
               <button
                 type="button"
                 className={styles.outlineButton}
@@ -622,20 +671,46 @@ function SchoolStaffDirectory() {
 
   return (
     <>
-      {isApiMode && canManage && (
+      {managementMode && (
+        <div className={styles.staffManagementHeading}>
+          <PageHeading
+            eyebrow="SCHOOL MANAGEMENT"
+            title="Add Teacher & Class/Section Assignments"
+            description="Create a Teacher account, then assign them to active classes and sections."
+          >
+            <div className={styles.pageActions}>
+              <Link
+                className={styles.staffBackLink}
+                href="/dashboard/staff"
+                aria-label="Back to staff"
+                title="Back to staff"
+              >
+                <Icon name="arrowLeft" size={19} />
+              </Link>
+            </div>
+          </PageHeading>
+        </div>
+      )}
+      {managementMode && !canManage && (
+        <p className={styles.emptyState}>
+          Teacher setup requires staff management access for the active school.
+        </p>
+      )}
+      {managementMode && isApiMode && canManage && (
         <div className={styles.createStructureForms}>
           <Panel
+            className={styles.staffSetupPanel}
             title={editing ? "Edit staff profile" : "Add Teacher"}
             description={editing
               ? "Update this active-school staff profile."
               : "Create a Teacher login and staff profile. Share the password securely; no invitation is sent."}
           >
             <form className={styles.createStructureForm} onSubmit={handleSave}>
-              <label>Employee code<input value={employeeCode} onChange={(event) => setEmployeeCode(event.target.value)} maxLength={20} required={!editing} /></label>
-              <label>First name<input value={firstName} onChange={(event) => setFirstName(event.target.value)} maxLength={80} required={!editing} /></label>
-              <label>Last name<input value={lastName} onChange={(event) => setLastName(event.target.value)} maxLength={80} /></label>
-              <label>{editing ? "Contact email" : "Login email"}<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={160} required={!editing} /></label>
-              <label>Phone<input value={phone} onChange={(event) => setPhone(event.target.value)} maxLength={30} /></label>
+              <label>Employee code<input value={employeeCodeValue} onChange={(event) => setEmployeeCode(event.target.value)} maxLength={20} required={!editing} /></label>
+              <label>First name<input value={firstNameValue} onChange={(event) => setFirstName(event.target.value)} maxLength={80} required={!editing} /></label>
+              <label>Last name<input value={lastNameValue} onChange={(event) => setLastName(event.target.value)} maxLength={80} /></label>
+              <label>{editing ? "Contact email" : "Login email"}<input type="email" value={emailValue} onChange={(event) => setEmail(event.target.value)} maxLength={160} required={!editing} /></label>
+              <label>Phone<input value={phoneValue} onChange={(event) => setPhone(event.target.value)} maxLength={30} /></label>
               {!editing && <label>Initial password<input type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={12} maxLength={1024} required /></label>}
               {!editing && <label>Confirm password<input type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} minLength={12} maxLength={1024} required /></label>}
               <DropdownSelect
@@ -647,11 +722,11 @@ function SchoolStaffDirectory() {
               />
               <DropdownSelect
                 label="Department (optional)"
-                value={departmentId}
+                value={departmentIdValue}
                 options={[
                   { value: "", label: "No department" },
                   ...(departments.data ?? [])
-                    .filter((item) => item.isActive || item.id === departmentId)
+                    .filter((item) => item.isActive || item.id === departmentIdValue)
                     .map((item) => ({
                       value: item.id,
                       label: `${item.name}${!item.isActive ? " (inactive)" : ""}`,
@@ -661,137 +736,179 @@ function SchoolStaffDirectory() {
                 disabled={!departments.data}
                 className={styles.dashboardSelect}
               />
-              <button type="submit" disabled={saveStaff.isPending || creating || !departments.data}>{saveStaff.isPending || creating ? "Saving…" : editing ? "Save changes" : "Create Teacher account"}</button>
-              {editing && <button type="button" className={styles.outlineButton} onClick={resetForm}>Cancel</button>}
+              <div className={styles.structureFormActions}>
+                {editing && <button type="button" className={styles.outlineButton} onClick={resetForm}>Cancel</button>}
+                <button className={styles.structureSubmitButton} type="submit" disabled={saveStaff.isPending || creating || !departments.data}>{saveStaff.isPending || creating ? "Saving…" : editing ? "Save changes" : "Create Teacher account"}</button>
+              </div>
             </form>
             <ResourceState isLoading={departments.isLoading} error={departments.error} onRetry={departments.refresh} />
-            <p><Link href="/dashboard/settings">Manage departments in Settings</Link>, or continue without one.</p>
+            <p className={styles.structureHelpText}><Link href="/dashboard/settings">Manage departments in Settings</Link>, or continue without one.</p>
             {createError && <p className={styles.structureFormError} role="alert">{createError}</p>}
-            {created && <p role="status">Teacher account created. Share the initial password securely.</p>}
+            {created && <p className={styles.structureFormSuccess} role="status">Teacher account created. Share the initial password securely.</p>}
             {saveStaff.error && <p className={styles.structureFormError} role="alert">{saveStaff.error}</p>}
             {deactivateStaff.error && <p className={styles.structureFormError} role="alert">{deactivateStaff.error}</p>}
           </Panel>
-          <Panel
-            title="Class and section assignments"
-            description="Assign Teachers to active classes or sections. A section can have only one designated class teacher."
-          >
-            <ResourceState
-              error={assignments.error ?? classrooms.error}
-              isLoading={assignments.isLoading || classrooms.isLoading}
-              onRetry={() => {
-                assignments.refresh();
-                classrooms.refresh();
-              }}
-            />
-            <form
-              className={styles.createStructureForm}
-              onSubmit={(event) => void handleAssignTeacher(event)}
+          <div ref={assignmentStepRef} className={styles.staffAssignmentStep}>
+            <Panel
+              className={styles.staffSetupPanel}
+              title="Class and section assignments"
+              description="Assign Teachers to active classes or sections. A section can have only one designated class teacher."
             >
-              <DropdownSelect
-                label="Teacher"
-                value={assignmentStaffId}
-                options={[
-                  { value: "", label: "Select a teacher" },
-                  ...(resource.data ?? [])
-                    .filter((member) => member.status === "Active")
-                    .map((member) => ({ value: member.id, label: member.name })),
-                ]}
-                onChange={setAssignmentStaffId}
-                required
-                className={styles.dashboardSelect}
-              />
-              <DropdownSelect
-                label="Class"
-                value={assignmentClassId}
-                options={[
-                  { value: "", label: "Select a class" },
-                  ...(classrooms.data ?? [])
-                    .filter((item) => item.isActive)
-                    .map((item) => ({ value: item.id, label: item.name })),
-                ]}
-                onChange={(value) => {
-                  setAssignmentClassId(value);
-                  setAssignmentSectionId("");
+              <ResourceState
+                error={assignments.error ?? classrooms.error}
+                isLoading={assignments.isLoading || classrooms.isLoading}
+                onRetry={() => {
+                  assignments.refresh();
+                  classrooms.refresh();
                 }}
-                required
-                className={styles.dashboardSelect}
               />
-              <DropdownSelect
-                label="Section (optional)"
-                value={assignmentSectionId}
-                options={[
-                  { value: "", label: "All active sections in class" },
-                  ...(assignmentClass?.sections ?? [])
-                    .filter((section) => section.isActive)
-                    .map((section) => ({ value: section.id, label: section.name })),
-                ]}
-                onChange={setAssignmentSectionId}
-                required={isClassTeacher}
-                className={styles.dashboardSelect}
-              />
-              <label>
-                Subject (optional)
-                <input
-                  value={assignmentSubject}
-                  onChange={(event) => setAssignmentSubject(event.target.value)}
-                  maxLength={80}
-                />
-              </label>
-              <label className={styles.classTeacherToggle}>
-                <input
-                  type="checkbox"
-                  checked={isClassTeacher}
-                  onChange={(event) => setIsClassTeacher(event.target.checked)}
-                />
-                Designate as class teacher for this section
-              </label>
-              <button
-                type="submit"
-                disabled={
-                  teacherActions.isPending ||
-                  !assignmentStaffId ||
-                  !assignmentClassId ||
-                  (isClassTeacher && !assignmentSectionId)
-                }
+              <form
+                className={styles.createStructureForm}
+                onSubmit={(event) => void handleAssignTeacher(event)}
               >
-                {teacherActions.isPending ? "Saving..." : "Save assignment"}
-              </button>
-            </form>
-            {teacherActions.error && (
-              <p className={styles.structureFormError} role="alert">
-                {teacherActions.error}
-              </p>
-            )}
-            {assignments.data && assignments.data.length > 0 && (
-              <ul className={styles.teacherAssignmentList}>
-                {assignments.data.map((assignment) => (
-                  <li key={assignment.id}>
-                    <span>
-                      <strong>{assignment.staffName}</strong>
-                      <small>
-                        {assignment.className}
-                        {assignment.sectionName
-                          ? ` · ${assignment.sectionName}`
-                          : " · All sections"}
-                        {assignment.subject ? ` · ${assignment.subject}` : ""}
-                      </small>
-                    </span>
-                    {assignment.isClassTeacher && (
-                      <StatusBadge variant="success">Class teacher</StatusBadge>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
+                <DropdownSelect
+                  label="Teacher"
+                  value={assignmentStaffId}
+                  options={[
+                    { value: "", label: "Select a teacher" },
+                    ...assignmentTeachers.map((member) => ({
+                      value: member.id,
+                      label: member.name,
+                    })),
+                  ]}
+                  onChange={setAssignmentStaffId}
+                  required
+                  disabled={
+                    (resource.isLoading && !createdTeacher) ||
+                    assignmentTeachers.length === 0
+                  }
+                  className={styles.dashboardSelect}
+                />
+                <DropdownSelect
+                  label="Class"
+                  value={assignmentClassId}
+                  options={[
+                    { value: "", label: "Select a class" },
+                    ...(classrooms.data ?? [])
+                      .filter((item) => item.isActive)
+                      .map((item) => ({ value: item.id, label: item.name })),
+                  ]}
+                  onChange={(value) => {
+                    setAssignmentClassId(value);
+                    setAssignmentSectionId("");
+                  }}
+                  required
+                  className={styles.dashboardSelect}
+                />
+                <DropdownSelect
+                  label="Section (optional)"
+                  value={assignmentSectionId}
+                  options={[
+                    { value: "", label: "All active sections in class" },
+                    ...(assignmentClass?.sections ?? [])
+                      .filter((section) => section.isActive)
+                      .map((section) => ({ value: section.id, label: section.name })),
+                  ]}
+                  onChange={setAssignmentSectionId}
+                  required={isClassTeacher}
+                  className={styles.dashboardSelect}
+                />
+                <label>
+                  Subject (optional)
+                  <input
+                    value={assignmentSubject}
+                    onChange={(event) => setAssignmentSubject(event.target.value)}
+                    maxLength={80}
+                  />
+                </label>
+                <label className={styles.classTeacherToggle}>
+                  <input
+                    type="checkbox"
+                    checked={isClassTeacher}
+                    onChange={(event) => setIsClassTeacher(event.target.checked)}
+                  />
+                  Designate as class teacher for this section
+                </label>
+                <div className={styles.structureFormActions}>
+                  <button
+                    className={styles.structureSubmitButton}
+                    type="submit"
+                    disabled={
+                      teacherActions.isPending ||
+                      !assignmentStaffId ||
+                      !assignmentClassId ||
+                      (isClassTeacher && !assignmentSectionId)
+                    }
+                  >
+                    {teacherActions.isPending ? "Saving…" : "Save assignment"}
+                  </button>
+                </div>
+              </form>
+              {teacherActions.error && (
+                <p className={styles.structureFormError} role="alert">
+                  {teacherActions.error}
+                </p>
+              )}
+              {!resource.isLoading && assignmentTeachers.length === 0 && (
+                <p className={styles.assignmentStepHint}>
+                  Create a Teacher account above to enable class and section assignments.
+                </p>
+              )}
+              {assignments.data && assignments.data.length > 0 && (
+                <ul className={styles.teacherAssignmentList}>
+                  {assignments.data.map((assignment) => (
+                    <li key={assignment.id}>
+                      <span>
+                        <strong>{assignment.staffName}</strong>
+                        <small>
+                          {assignment.className}
+                          {assignment.sectionName
+                            ? ` · ${assignment.sectionName}`
+                            : " · All sections"}
+                          {assignment.subject ? ` · ${assignment.subject}` : ""}
+                        </small>
+                      </span>
+                      {assignment.isClassTeacher && (
+                        <StatusBadge variant="success">Class teacher</StatusBadge>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+          </div>
         </div>
       )}
-      <DirectoryTable title="Staff" description="View and manage staff profiles for the active school." rows={resource.data} columns={columns} isLoading={resource.isLoading} error={resource.error} refresh={resource.refresh} searchText={(row) => `${row.name} ${row.email} ${row.position} ${row.department}`} />
+      {!managementMode && (
+        <DirectoryTable
+          title="Staff"
+          description="View and manage staff profiles for the active school."
+          rows={resource.data}
+          columns={columns}
+          isLoading={resource.isLoading}
+          error={resource.error}
+          refresh={resource.refresh}
+          searchText={(row) => `${row.name} ${row.email} ${row.position} ${row.department}`}
+          headingAction={canManage ? (
+            <Link className={styles.primaryButton} href="/dashboard/staff/manage">
+              Add Teacher
+            </Link>
+          ) : undefined}
+        />
+      )}
     </>
   );
 }
 
 export function ClassroomsDirectory() {
+  return <ClassroomsPageContent />;
+}
+
+export function ClassroomCreatePage() {
+  return <ClassroomsPageContent createMode />;
+}
+
+function ClassroomsPageContent({ createMode = false }: { createMode?: boolean }) {
   const resource = useClassrooms();
   const { session } = useAuthSession();
   const createClassroom = useCreateClassroomWithSection();
@@ -801,6 +918,7 @@ export function ClassroomsDirectory() {
   const [firstSectionName, setFirstSectionName] = useState("");
   const [firstSectionCode, setFirstSectionCode] = useState("");
   const [firstSectionCapacity, setFirstSectionCapacity] = useState("");
+  const [created, setCreated] = useState(false);
   const canManage = Boolean(
     session?.permissionKeys.includes("academic_structure.manage"),
   );
@@ -812,6 +930,7 @@ export function ClassroomsDirectory() {
 
   async function handleCreateClass(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setCreated(false);
     const classroom = await createClassroom.create({
       name: className.trim(),
       code: classCode.trim(),
@@ -829,14 +948,44 @@ export function ClassroomsDirectory() {
     setFirstSectionName("");
     setFirstSectionCode("");
     setFirstSectionCapacity("");
+    setCreated(true);
     resource.refresh();
   }
 
   return (
     <>
-      {isApiMode && canManage && (
-        <div className={styles.classCreateCard}>
-          <Panel title="Create class and first section" description="Add a class and its first section together. Class codes must be unique within the school.">
+      {createMode && (
+        <div className={styles.classCreatePageHeading}>
+          <PageHeading
+            eyebrow="SCHOOL MANAGEMENT"
+            title="Create class and first section"
+            description="Add a class and its first section together. Class codes must be unique within the school."
+          >
+            <div className={styles.pageActions}>
+              <Link
+                className={styles.staffBackLink}
+                href="/dashboard/classes"
+                aria-label="Back to classes"
+                title="Back to classes"
+              >
+                <Icon name="arrowLeft" size={19} />
+              </Link>
+            </div>
+          </PageHeading>
+        </div>
+      )}
+      {isApiMode && !canManage && (
+        <p className={styles.structureReadOnly}>
+          You have read-only access to classes and sections.
+        </p>
+      )}
+      {createMode && isApiMode && canManage && (
+        <div className={styles.classCreatePageLayout}>
+          <Panel
+            className={styles.classCreatePanel}
+            title="Create class and first section"
+            description="Set the class details and create its first section in one step."
+          >
             <form className={styles.createStructureForm} onSubmit={handleCreateClass}>
               <label>Class name<input value={className} onChange={(event) => setClassName(event.target.value)} maxLength={80} required /></label>
               <label>Class code<input value={classCode} onChange={(event) => setClassCode(event.target.value)} maxLength={20} required /></label>
@@ -844,14 +993,46 @@ export function ClassroomsDirectory() {
               <label>First section name<input value={firstSectionName} onChange={(event) => setFirstSectionName(event.target.value)} maxLength={40} required /></label>
               <label>First section code<input value={firstSectionCode} onChange={(event) => setFirstSectionCode(event.target.value)} maxLength={20} required /></label>
               <label>First section capacity<input type="number" min="1" step="1" value={firstSectionCapacity} onChange={(event) => setFirstSectionCapacity(event.target.value)} /></label>
-              <button type="submit" disabled={createClassroom.isPending}>{createClassroom.isPending ? "Creating…" : "Create class and section"}</button>
+              <div className={styles.structureFormActions}>
+                <button
+                  className={styles.structureSubmitButton}
+                  type="submit"
+                  disabled={createClassroom.isPending}
+                >
+                  {createClassroom.isPending ? "Creating…" : "Create class and section"}
+                </button>
+              </div>
             </form>
-            {createClassroom.error && <p className={styles.structureFormError} role="alert">{createClassroom.error}</p>}
+            {createClassroom.error && (
+              <p className={styles.structureFormError} role="alert">
+                {createClassroom.error}
+              </p>
+            )}
+            {created && (
+              <p className={styles.structureFormSuccess} role="status">
+                Class and first section created successfully.
+              </p>
+            )}
           </Panel>
         </div>
       )}
-      {isApiMode && !canManage && <p className={styles.structureReadOnly}>You have read-only access to classes and sections.</p>}
-      <DirectoryTable title="Classes & sections" description="View academic classes and their configured sections." rows={resource.data} columns={columns} isLoading={resource.isLoading} error={resource.error} refresh={resource.refresh} searchText={(row) => `${row.name} ${row.code} ${row.sections.map((section) => `${section.name} ${section.code}`).join(" ")}`} />
+      {!createMode && (
+        <DirectoryTable
+          title="Classes & sections"
+          description="View academic classes and their configured sections."
+          rows={resource.data}
+          columns={columns}
+          isLoading={resource.isLoading}
+          error={resource.error}
+          refresh={resource.refresh}
+          searchText={(row) => `${row.name} ${row.code} ${row.sections.map((section) => `${section.name} ${section.code}`).join(" ")}`}
+          headingAction={isApiMode && canManage ? (
+            <Link className={styles.primaryButton} href="/dashboard/classes/new">
+              Create Class & Section
+            </Link>
+          ) : undefined}
+        />
+      )}
     </>
   );
 }

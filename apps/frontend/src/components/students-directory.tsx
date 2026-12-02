@@ -7,7 +7,6 @@ import { useAcademicYears, useClassrooms, useStudentDirectory } from "@/hooks/us
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { PageHeading } from "@/components/ui/page-heading";
-import { Panel } from "@/components/ui/panel";
 import { ResourceState } from "@/components/ui/resource-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { AuthSession } from "@/types/auth";
@@ -33,7 +32,6 @@ function SchoolStudentsDirectory({ session }: { session: AuthSession }) {
   const [classId, setClassId] = useState("");
   const [sectionId, setSectionId] = useState("");
   const [status, setStatus] = useState<"" | "ACTIVE" | "INACTIVE">("");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const canReadStructure = session.permissionKeys.includes("academic_structure.read");
   const canCreate = session.permissionKeys.includes("students.create") && canReadStructure;
   const years = useAcademicYears(canReadStructure);
@@ -49,7 +47,6 @@ function SchoolStudentsDirectory({ session }: { session: AuthSession }) {
     status: status || undefined,
   };
   const students = useStudentDirectory(search, !waitingForSearch);
-  const selected = students.data?.data.find((student) => student.id === selectedId);
   const selectedClass = classes.data?.find((item) => item.id === classId);
 
   useEffect(() => {
@@ -59,7 +56,6 @@ function SchoolStudentsDirectory({ session }: { session: AuthSession }) {
 
   function resetResults() {
     setPage(1);
-    setSelectedId(null);
   }
 
   function clearFilters() {
@@ -76,14 +72,12 @@ function SchoolStudentsDirectory({ session }: { session: AuthSession }) {
     {
       heading: "STUDENT",
       render: (student) => (
-        <button
+        <Link
           className={styles.selectStudent}
-          type="button"
-          aria-pressed={selectedId === student.id}
-          onClick={() => setSelectedId(student.id)}
+          href={`/dashboard/students/${encodeURIComponent(student.id)}`}
         >
           <strong>{student.name}</strong><small>{student.studentNumber}</small>
-        </button>
+        </Link>
       ),
     },
     { heading: "CLASS & SECTION", render: (student) => [student.className, student.sectionName].filter(Boolean).join(" · ") || "—" },
@@ -176,29 +170,12 @@ function SchoolStudentsDirectory({ session }: { session: AuthSession }) {
             <nav className={styles.pagination} aria-label="Student pages">
               <span>Page {students.data.meta.page} of {students.data.meta.totalPages}</span>
               <div>
-                <button type="button" disabled={page <= 1} onClick={() => { setPage(page - 1); setSelectedId(null); }}>Previous</button>
-                <button type="button" disabled={page >= students.data.meta.totalPages} onClick={() => { setPage(page + 1); setSelectedId(null); }}>Next</button>
+                <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
+                <button type="button" disabled={page >= students.data.meta.totalPages} onClick={() => setPage(page + 1)}>Next</button>
               </div>
             </nav>
           )}
         </div>
-        <aside aria-label="Student preview">
-          <Panel title="Student preview" description={selected ? "Selected student" : "Select a student to preview their details."}>
-            {selected && (
-              <div className={styles.preview}>
-                <h3>{selected.name}</h3>
-                <dl>
-                  <dt>Admission ID</dt><dd>{selected.studentNumber}</dd>
-                  <dt>Status</dt><dd>{selected.status}</dd>
-                  <dt>Academic year</dt><dd>{selected.academicYearName ?? "—"}</dd>
-                  <dt>Class and section</dt><dd>{[selected.className, selected.sectionName].filter(Boolean).join(" · ") || "—"}</dd>
-                </dl>
-                <p>Placement is shown only when one matching active placement exists.</p>
-                <Link className={styles.primaryButton} href={`/dashboard/students/${selected.id}`}>View profile</Link>
-              </div>
-            )}
-          </Panel>
-        </aside>
       </div>
     </>
   );

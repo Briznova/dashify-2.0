@@ -33,6 +33,62 @@
   --search-focus-shadow: 0 1px 3px rgba(32, 40, 76, .12), 0 0 0 2px rgba(86, 109, 241, .08);
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e6eaf2;
+  --muted: #a2aabd;
+  --line: #343c4d;
+  --paper: #1c2230;
+  --canvas: #141923;
+  --accent: #aab7ff;
+  --surface-shadow: 0 3px 12px rgba(0, 0, 0, .2);
+  --search-background: #252d3d;
+  --search-hover-background: #303949;
+  --search-border: #3a4354;
+  --search-icon-color: #c5ccda;
+  --search-placeholder-color: #a2aabd;
+  --search-focus-shadow: 0 1px 3px rgba(0, 0, 0, .2), 0 0 0 2px rgba(133, 151, 255, .2);
+
+  --theme-text-primary: #e6eaf2;
+  --theme-text-secondary: #c5ccda;
+  --theme-text-muted: #a2aabd;
+  --theme-text-soft: #929cb0;
+  --theme-text-inverse: #ffffff;
+  --theme-text-accent: #aab7ff;
+  --theme-text-success: #7fdaa9;
+  --theme-text-warning: #f0c27c;
+  --theme-text-danger: #ff9a91;
+  --theme-text-purple: #c9b4ff;
+
+  --theme-surface-main: #1c2230;
+  --theme-surface-subtle: #141923;
+  --theme-surface-muted: #252d3d;
+  --theme-surface-strong: #303949;
+  --theme-surface-deep: #0f131b;
+  --theme-tint-accent: #252e4a;
+  --theme-tint-success: #1d352a;
+  --theme-tint-warning: #3a2d1e;
+  --theme-tint-danger: #3a2426;
+  --theme-tint-purple: #2b2340;
+
+  --theme-background-accent: #4058df;
+  --theme-brand-highlight: #8192ff;
+  --theme-background-success: #2f8d5b;
+  --theme-background-warning: #9a6518;
+  --theme-background-danger: #a63838;
+  --theme-background-purple: #7358c7;
+
+  --theme-border-subtle: #343c4d;
+  --theme-border-strong: #4a5367;
+  --theme-border-accent: #7185f5;
+  --theme-border-success: #397858;
+  --theme-border-warning: #80602b;
+  --theme-border-danger: #874444;
+  --theme-border-purple: #6853a1;
+  --theme-topbar-background: rgba(28, 34, 48, .92);
+  --theme-auth-form-accent: #9aaaff;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -86,6 +142,11 @@ button {
 ::selection {
   color: #fff;
   background: #566df1;
+}
+
+:root[data-theme="dark"] ::selection {
+  color: #10131b;
+  background: #aab7ff;
 }
 
 :focus-visible {

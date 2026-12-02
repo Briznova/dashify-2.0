@@ -1,9 +1,9 @@
 .panel {
   min-width: 0;
   padding: 18px;
-  border: 1px solid #e9ebf2;
+  border: 1px solid var(--theme-border-subtle, #e9ebf2);
   border-radius: 10px;
-  background: #fff;
+  background: var(--theme-surface-main, #fff);
   box-shadow: var(--surface-shadow);
 }
 
@@ -16,14 +16,14 @@
 
 .header h2 {
   margin: 0;
-  color: #30364e;
+  color: var(--theme-text-primary, #30364e);
   font-size: var(--text-section);
   font-weight: var(--weight-semibold);
 }
 
 .header p {
   margin: 5px 0 0;
-  color: #737b91;
+  color: var(--theme-text-secondary, #737b91);
   font-size: var(--text-body);
   line-height: 1.5;
 }
