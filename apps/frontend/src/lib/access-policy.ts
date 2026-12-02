@@ -385,6 +385,7 @@ export function isDashboardRouteAllowed(
 ): boolean {
   const policy = getRolePolicy(role);
   if (!policy) return false;
+  if (pathname === "/dashboard/profile") return true;
   if (pathname === "/dashboard/schools/new") {
     return role === "super_admin" &&
       permissionKeys !== undefined &&

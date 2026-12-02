@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import styles from "./dashboard-shell.module.css";
-import { useAuth, useAuthSession } from "@/hooks/use-auth";
+import { useAuthSession } from "@/hooks/use-auth";
 import {
   getRoleNavigation,
   getRolePolicy,
@@ -14,7 +14,7 @@ import {
 } from "@/lib/access-policy";
 import { getDashboardRoute } from "@/lib/dashboard-route";
 import { isPlatformPage, platformPages } from "@/lib/platform-pages";
-import { authService, isApiMode } from "@/services";
+import { isApiMode } from "@/services";
 import {
   useNotifications,
   useTeacherActions,
@@ -43,105 +43,6 @@ function formatRole(role: UserRole) {
     .split("_")
     .map((word) => word[0].toUpperCase() + word.slice(1))
     .join(" ");
-}
-
-function ChangePasswordForm({ onCancel }: { onCancel: () => void }) {
-  const currentPasswordRef = useRef<HTMLInputElement>(null);
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmation, setConfirmation] = useState("");
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
-
-  useEffect(() => {
-    currentPasswordRef.current?.focus();
-  }, []);
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError("");
-    if (newPassword !== confirmation) {
-      setError("New passwords do not match.");
-      return;
-    }
-    setPending(true);
-    try {
-      await authService.changePassword({ currentPassword, newPassword });
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmation("");
-      setSuccess(true);
-    } catch (reason) {
-      setError(
-        reason instanceof Error ? reason.message : "Could not change your password.",
-      );
-    } finally {
-      setPending(false);
-    }
-  }
-
-  if (success) {
-    return (
-      <div className={styles.passwordForm}>
-        <p role="status">
-          Password changed. Your other sessions have been signed out.
-        </p>
-        <button type="button" onClick={onCancel}>
-          Done
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <form className={styles.passwordForm} onSubmit={submit}>
-      <strong>Change password</strong>
-      <label>
-        Current password
-        <input
-          ref={currentPasswordRef}
-          type="password"
-          autoComplete="current-password"
-          required
-          value={currentPassword}
-          onChange={(event) => setCurrentPassword(event.target.value)}
-        />
-      </label>
-      <label>
-        New password
-        <input
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={12}
-          maxLength={1024}
-          value={newPassword}
-          onChange={(event) => setNewPassword(event.target.value)}
-        />
-      </label>
-      <small>Use at least 12 characters. Passphrases are welcome.</small>
-      <label>
-        Confirm new password
-        <input
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={12}
-          maxLength={1024}
-          value={confirmation}
-          onChange={(event) => setConfirmation(event.target.value)}
-        />
-      </label>
-      {error && <p className={styles.signOutError} role="alert">{error}</p>}
-      <button className={styles.passwordSubmit} type="submit" disabled={pending}>
-        {pending ? "Changing..." : "Change password"}
-      </button>
-      <button type="button" onClick={onCancel} disabled={pending}>
-        Cancel
-      </button>
-    </form>
-  );
 }
 
 const notificationsByRole: Record<
@@ -280,12 +181,7 @@ export function DashboardShell({
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
-  const [passwordOpen, setPasswordOpen] = useState(false);
-  const passwordButtonRef = useRef<HTMLButtonElement>(null);
-  const restorePasswordButtonFocus = useRef(false);
   const [notificationsRead, setNotificationsRead] = useState(false);
-  const { signOut, isPending, error: signOutError } = useAuth();
   const {
     session,
     isLoading: isSessionLoading,
@@ -312,18 +208,20 @@ export function DashboardShell({
   const breadcrumbLabel =
     pathname === "/dashboard/settings"
       ? "Settings"
-      : pathname === "/dashboard/customers"
-        ? "Students"
-        : pathname === "/dashboard/projects"
-          ? "Classes"
-          : isPlatformPage(platformSection)
-            ? platformPages[platformSection].title
-            : (navigation.find(
-              (item) =>
-                pathname === item.href ||
-                (item.href !== "/dashboard" &&
-                  pathname.startsWith(`${item.href}/`)),
-            )?.label ?? "Overview");
+      : pathname === "/dashboard/profile"
+        ? "My profile"
+        : pathname === "/dashboard/customers"
+          ? "Students"
+          : pathname === "/dashboard/projects"
+            ? "Classes"
+            : isPlatformPage(platformSection)
+              ? platformPages[platformSection].title
+              : (navigation.find(
+                (item) =>
+                  pathname === item.href ||
+                  (item.href !== "/dashboard" &&
+                    pathname.startsWith(`${item.href}/`)),
+              )?.label ?? "Overview");
 
   useEffect(() => {
     if (!isSessionLoading && !session && !sessionError) {
@@ -343,29 +241,15 @@ export function DashboardShell({
   }, [isSessionLoading, pathname, router, session, sessionError]);
 
   useEffect(() => {
-    if (!passwordOpen && restorePasswordButtonFocus.current) {
-      passwordButtonRef.current?.focus();
-      restorePasswordButtonFocus.current = false;
-    }
-  }, [passwordOpen]);
-
-  useEffect(() => {
     function handleShortcut(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setNotificationsOpen(false);
-        setProfileOpen(false);
-        setPasswordOpen(false);
       }
     }
 
     window.addEventListener("keydown", handleShortcut);
     return () => window.removeEventListener("keydown", handleShortcut);
   }, []);
-
-  async function handleSignOut() {
-    const succeeded = await signOut();
-    if (succeeded) router.push("/auth/sign-in");
-  }
 
   if (isSessionLoading) {
     return (
@@ -421,10 +305,12 @@ export function DashboardShell({
   const roleNotifications = notificationsByRole[role];
   const initials = user.name
     .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
+    .filter(Boolean);
+  const profileInitials = (
+    initials.length > 1
+      ? `${initials[0][0]}${initials.at(-1)?.[0] ?? ""}`
+      : `${initials[0]?.[0] ?? "U"}${initials[0]?.length > 1 ? initials[0].at(-1) : ""}`
+  ).toUpperCase();
 
   return (
     <div className={`${styles.app} ${role === "teacher" ? styles.teacherApp : ""}`}>
@@ -434,8 +320,6 @@ export function DashboardShell({
           aria-label="Close navigation"
           onClick={() => {
             setSidebarOpen(false);
-            setProfileOpen(false);
-            setPasswordOpen(false);
           }}
         />
       )}
@@ -501,7 +385,6 @@ export function DashboardShell({
               }
               onClick={() => {
                 setSidebarOpen(false);
-                setProfileOpen(false);
               }}
             >
               <span className={styles.navIcon}>
@@ -530,77 +413,18 @@ export function DashboardShell({
           </div>
         )}
         <div className={styles.profileWrap}>
-          <button
+          <Link
+            href="/dashboard/profile"
             className={styles.profileButton}
-            aria-label={`Signed in as ${user.name}`}
-            aria-expanded={profileOpen}
-            onClick={() => {
-              setPasswordOpen(false);
-              setProfileOpen(!profileOpen);
-            }}
+            aria-label={`Open profile for ${user.name}`}
+            onClick={() => setSidebarOpen(false)}
           >
-            <span className={styles.profileAvatar}>{initials}</span>
+            <span className={styles.profileAvatar}>{profileInitials}</span>
             <span className={styles.profileText}>
               <strong>{user.name}</strong>
               <small>{formatRole(role)}</small>
             </span>
-            <span className={styles.profileMore} aria-hidden="true">
-              <Icon name="chevronDown" size={16} />
-            </span>
-          </button>
-          {profileOpen && (
-            <div className={styles.profileMenu}>
-              {passwordOpen ? (
-                <ChangePasswordForm
-                  onCancel={() => {
-                    restorePasswordButtonFocus.current = true;
-                    setPasswordOpen(false);
-                  }}
-                />
-              ) : (
-                <>
-                  <div className={styles.profileDetails}>
-                    <strong>{user.name}</strong>
-                    <span>{user.email}</span>
-                    <small>{formatRole(role)}</small>
-                  </div>
-                  {settingsAvailable && (
-                    <Link
-                      href="/dashboard/settings"
-                      onClick={() => setProfileOpen(false)}
-                    >
-                      Workspace settings
-                    </Link>
-                  )}
-                  {isApiMode ? (
-                    <button
-                      ref={passwordButtonRef}
-                      type="button"
-                      onClick={() => setPasswordOpen(true)}
-                    >
-                      Change password
-                    </button>
-                  ) : (
-                    <p className={styles.previewNote}>
-                      Password changes are unavailable in preview mode.
-                    </p>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    disabled={isPending}
-                  >
-                    {isPending ? "Signing out..." : "Sign out"}
-                  </button>
-                  {signOutError && (
-                    <p className={styles.signOutError} role="alert">
-                      {signOutError}
-                    </p>
-                  )}
-                </>
-              )}
-            </div>
-          )}
+          </Link>
         </div>
       </aside>
 
@@ -835,18 +659,17 @@ export function DashboardShell({
                 )}
               </div>
             ) : null}
-            <button
-              className={styles.topAvatar}
-              aria-label={`Open ${user.name} profile`}
-              aria-expanded={profileOpen}
+            <Link
+              className={styles.topProfileLink}
+              href="/dashboard/profile"
+              aria-label={`Open profile for ${user.name}`}
               onClick={() => {
-                if (!profileOpen) setSidebarOpen(true);
-                setPasswordOpen(false);
-                setProfileOpen(!profileOpen);
+                setSidebarOpen(false);
+                setNotificationsOpen(false);
               }}
             >
-              {initials}
-            </button>
+              <span className={styles.topAvatar}>{profileInitials}</span>
+            </Link>
           </div>
         </header>
         <main className={styles.content}>{children}</main>
