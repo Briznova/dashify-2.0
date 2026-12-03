@@ -94,18 +94,30 @@ export function UserProfile() {
           <div className={styles.identity}>
             <span className={styles.avatar} aria-hidden="true">{getInitials(user.name)}</span>
             <div className={styles.identityText}>
+              <span className={styles.identityLabel}>ACCOUNT PROFILE</span>
               <strong>{user.name}</strong>
-              <span>{user.email}</span>
+              <span className={styles.emailLine}>
+                <Icon name="mail" size={15} />
+                {user.email}
+              </span>
             </div>
             <StatusBadge variant="info">{roleLabel}</StatusBadge>
           </div>
 
           <div className={styles.group}>
             <div className={styles.sectionHeading}>
-              <h3>Workspace access</h3>
-              <p>Schools and roles available to your account.</p>
+              <span className={styles.sectionIcon} aria-hidden="true">
+                <Icon name="building" size={18} />
+              </span>
+              <div>
+                <h3>Workspace access</h3>
+                <p>Schools and roles available to your account.</p>
+              </div>
             </div>
             <div className={styles.scopeRow}>
+              <span className={styles.workspaceIcon} aria-hidden="true">
+                <Icon name="building" size={19} />
+              </span>
               <div className={styles.workspaceDetails}>
                 <span className={styles.detailLabel}>Active workspace</span>
                 <strong>{session.activeSchool?.name ?? user.schoolName ?? scopeLabel}</strong>
@@ -144,16 +156,31 @@ export function UserProfile() {
 
           <div className={styles.group}>
             <div className={styles.sectionHeading}>
-              <h3>Password &amp; security</h3>
-              <p>Keep your account secure with a strong, unique password.</p>
+              <span className={styles.sectionIcon} aria-hidden="true">
+                <Icon name="lock" size={18} />
+              </span>
+              <div>
+                <h3>Password &amp; security</h3>
+                <p>Keep your account secure with a strong, unique password.</p>
+              </div>
             </div>
-            {isApiMode ? passwordOpen ? (
-              <ChangePasswordForm onCancel={() => setPasswordOpen(false)} />
-            ) : (
-              <div className={styles.securityControls}>
-                <p className={styles.securityNote}>
-                  Changing your password signs out your other active sessions.
-                </p>
+            <div className={styles.securityControls}>
+              <div className={styles.securityInfo}>
+                <span className={styles.securityIcon} aria-hidden="true">
+                  <Icon name="lock" size={17} />
+                </span>
+                <div>
+                  <strong>Account password</strong>
+                  <p>
+                    {isApiMode
+                      ? "Changing your password signs out your other active sessions."
+                      : "Password management is unavailable in preview mode."}
+                  </p>
+                </div>
+              </div>
+              {isApiMode && (passwordOpen ? (
+                <ChangePasswordForm onCancel={() => setPasswordOpen(false)} />
+              ) : (
                 <button
                   className={styles.actionButton}
                   type="button"
@@ -161,18 +188,19 @@ export function UserProfile() {
                 >
                   Change password
                 </button>
-              </div>
-            ) : (
-              <p className={styles.securityNote}>
-                Password management is unavailable in preview mode.
-              </p>
-            )}
+              ))}
+            </div>
           </div>
 
           <div className={styles.preferences}>
             <div className={styles.sectionHeading}>
-              <h3>Preferences &amp; account</h3>
-              <p>Manage settings, appearance, and your sign-in session.</p>
+              <span className={styles.sectionIcon} aria-hidden="true">
+                <Icon name="settings" size={18} />
+              </span>
+              <div>
+                <h3>Preferences &amp; account</h3>
+                <p>Manage settings, appearance, and your sign-in session.</p>
+              </div>
             </div>
             {settingsAvailable && (
               <Link
