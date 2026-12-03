@@ -40,7 +40,7 @@
   z-index: 20;
   inset: 0 auto 0 0;
   display: flex;
-  width: 252px;
+  width: 290px;
   flex-direction: column;
   padding: 25px 16px 16px;
   overflow-y: auto;
@@ -57,17 +57,17 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   color: var(--theme-text-primary, #242a43);
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 700;
   letter-spacing: -1.1px;
 }
 
 .logoMark {
   display: grid;
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
   grid-template-columns: repeat(2, 1fr);
   gap: 3px;
   align-content: center;
@@ -314,7 +314,7 @@
   min-width: 0;
   min-height: 100vh;
   flex: 1;
-  margin-left: 252px;
+  margin-left: 290px;
 }
 
 .topbar {
@@ -322,11 +322,11 @@
   z-index: 10;
   top: 0;
   display: flex;
-  height: 64px;
+  height: 80px;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 0 36px;
+  padding: 0 32px 0 36px;
   border-bottom: 1px solid var(--theme-border-subtle, #eaecf3);
   background: var(--theme-topbar-background, rgba(255, 255, 255, .92));
   backdrop-filter: blur(12px);
@@ -337,9 +337,36 @@
   min-width: 0;
   flex: 1;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   color: var(--theme-text-muted, #999fb0);
   font-size: 14px;
+}
+
+.breadcrumbParent {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  color: var(--theme-text-secondary, #aeb7ca);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.breadcrumbParent svg {
+  flex: 0 0 auto;
+  color: var(--theme-text-muted, #929cb0);
+}
+
+.breadcrumbParent span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.breadcrumbSeparator {
+  color: var(--theme-text-muted, #7e899e);
+  font-size: 20px;
+  line-height: 1;
 }
 
 .breadcrumb strong {
@@ -540,7 +567,7 @@
   min-width: 0;
   align-items: center;
   gap: 8px;
-  padding: 3px 8px 3px 4px;
+  padding: 2px;
   border: 1px solid transparent;
   border-radius: 9px;
   color: var(--theme-text-primary, #333951);
@@ -555,22 +582,22 @@
 }
 
 .topAvatar {
-  width: 31px;
-  height: 31px;
-  font-size: 12px;
+  width: 40px;
+  height: 40px;
+  font-size: 13px;
 }
 
 .teacherApp .sidebar {
-  width: 224px;
+  width: 290px;
 }
 
 .teacherApp .mainColumn {
-  margin-left: 224px;
+  margin-left: 290px;
 }
 
 .teacherApp .topbar {
-  padding-right: 28px;
-  padding-left: 28px;
+  padding-right: 32px;
+  padding-left: 36px;
 }
 
 .teacherApp .content {
@@ -637,11 +664,11 @@
 
 @media (max-width: 1050px) {
   .sidebar {
-    width: 222px;
+    width: 290px;
   }
 
   .mainColumn {
-    margin-left: 222px;
+    margin-left: 290px;
   }
 
   .content {
@@ -719,12 +746,17 @@
     min-width: 0;
     flex: 1 1 0;
     gap: 6px;
-    font-size: 14px;
+    font-size: 13px;
   }
 
-  .breadcrumb > span:first-child {
+  .breadcrumbParent {
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .breadcrumbParent span {
     overflow: hidden;
-    max-width: 28vw;
+    max-width: 24vw;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -732,6 +764,11 @@
   .topbarActions {
     flex: 0 0 auto;
     gap: 10px;
+  }
+
+  .topAvatar {
+    width: 36px;
+    height: 36px;
   }
 
   .teacherCalendar {

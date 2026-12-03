@@ -303,6 +303,20 @@ export function DashboardShell({
 
   const user = session.user;
   const roleNotifications = notificationsByRole[role];
+  const breadcrumbParent = pathname === "/dashboard/profile"
+    ? "Account"
+    : role === "super_admin"
+      ? "Platform"
+      : role === "teacher"
+        ? "Teaching"
+        : "Workspace";
+  const breadcrumbIcon = pathname === "/dashboard/profile"
+    ? "user"
+    : role === "super_admin"
+      ? "building"
+      : role === "teacher"
+        ? "graduationCap"
+        : "home";
   const initials = user.name
     .split(/\s+/)
     .filter(Boolean);
@@ -439,19 +453,12 @@ export function DashboardShell({
             <Icon name="menu" size={19} />
           </button>
           <div className={styles.breadcrumb}>
-            <span className={styles.notificationContent}>
-              {role === "super_admin"
-                ? "Dashify"
-                : (user.schoolName ?? "School workspace")}
+            <span className={styles.breadcrumbParent}>
+              <Icon name={breadcrumbIcon} size={17} />
+              <span>{breadcrumbParent}</span>
             </span>
-            {role === "teacher" ? (
-              <span className={styles.roleBadge}>Teacher</span>
-            ) : (
-              <>
-                <span aria-hidden="true">/</span>
-                <strong>{breadcrumbLabel}</strong>
-              </>
-            )}
+            <span className={styles.breadcrumbSeparator} aria-hidden="true">›</span>
+            <strong>{breadcrumbLabel}</strong>
           </div>
           <div className={styles.topbarActions}>
             <ThemeToggle />
