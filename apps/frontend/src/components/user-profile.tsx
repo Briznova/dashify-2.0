@@ -8,7 +8,6 @@ import { useAuth, useAuthSession } from "@/hooks/use-auth";
 import { isApiMode } from "@/services";
 import { getRolePolicy, isCapabilityAvailable } from "@/lib/access-policy";
 import { PageHeading } from "@/components/ui/page-heading";
-import { Panel } from "@/components/ui/panel";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Icon } from "@/components/ui/icon";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -82,42 +81,26 @@ export function UserProfile() {
       <PageHeading
         eyebrow="ACCOUNT"
         title="My profile"
-        description="Review your account details, workspace access, and password security."
+        description="Manage your account details, workspace access, and security."
       />
 
-      <Panel
-        title="Account overview"
-        description="Your profile, workspace access, and account controls."
-        className={styles.profilePanel}
-      >
+      <section className={styles.profileCard} aria-label="Profile information">
         <div className={styles.profileStack}>
           <div className={styles.identity}>
             <span className={styles.avatar} aria-hidden="true">{getInitials(user.name)}</span>
             <div className={styles.identityText}>
-              <span className={styles.identityLabel}>ACCOUNT PROFILE</span>
               <strong>{user.name}</strong>
-              <span className={styles.emailLine}>
-                <Icon name="mail" size={15} />
-                {user.email}
-              </span>
+              <span>{user.email}</span>
             </div>
             <StatusBadge variant="info">{roleLabel}</StatusBadge>
           </div>
 
           <div className={styles.group}>
             <div className={styles.sectionHeading}>
-              <span className={styles.sectionIcon} aria-hidden="true">
-                <Icon name="building" size={18} />
-              </span>
-              <div>
-                <h3>Workspace access</h3>
-                <p>Schools and roles available to your account.</p>
-              </div>
+              <h3>Workspace access</h3>
+              <p>Schools and roles available to your account.</p>
             </div>
             <div className={styles.scopeRow}>
-              <span className={styles.workspaceIcon} aria-hidden="true">
-                <Icon name="building" size={19} />
-              </span>
               <div className={styles.workspaceDetails}>
                 <span className={styles.detailLabel}>Active workspace</span>
                 <strong>{session.activeSchool?.name ?? user.schoolName ?? scopeLabel}</strong>
@@ -156,31 +139,16 @@ export function UserProfile() {
 
           <div className={styles.group}>
             <div className={styles.sectionHeading}>
-              <span className={styles.sectionIcon} aria-hidden="true">
-                <Icon name="lock" size={18} />
-              </span>
-              <div>
-                <h3>Password &amp; security</h3>
-                <p>Keep your account secure with a strong, unique password.</p>
-              </div>
+              <h3>Password &amp; security</h3>
+              <p>Manage your password and protect your account.</p>
             </div>
-            <div className={styles.securityControls}>
-              <div className={styles.securityInfo}>
-                <span className={styles.securityIcon} aria-hidden="true">
-                  <Icon name="lock" size={17} />
-                </span>
-                <div>
-                  <strong>Account password</strong>
-                  <p>
-                    {isApiMode
-                      ? "Changing your password signs out your other active sessions."
-                      : "Password management is unavailable in preview mode."}
-                  </p>
-                </div>
-              </div>
-              {isApiMode && (passwordOpen ? (
-                <ChangePasswordForm onCancel={() => setPasswordOpen(false)} />
-              ) : (
+            {isApiMode ? passwordOpen ? (
+              <ChangePasswordForm onCancel={() => setPasswordOpen(false)} />
+            ) : (
+              <div className={styles.securityControls}>
+                <p className={styles.securityNote}>
+                  Changing your password signs out your other active sessions.
+                </p>
                 <button
                   className={styles.actionButton}
                   type="button"
@@ -188,28 +156,24 @@ export function UserProfile() {
                 >
                   Change password
                 </button>
-              ))}
-            </div>
+              </div>
+            ) : (
+              <p className={styles.securityNote}>
+                Password management is unavailable in preview mode.
+              </p>
+            )}
           </div>
 
           <div className={styles.preferences}>
             <div className={styles.sectionHeading}>
-              <span className={styles.sectionIcon} aria-hidden="true">
-                <Icon name="settings" size={18} />
-              </span>
-              <div>
-                <h3>Preferences &amp; account</h3>
-                <p>Manage settings, appearance, and your sign-in session.</p>
-              </div>
+              <h3>Preferences &amp; account</h3>
+              <p>Manage workspace settings and your sign-in session.</p>
             </div>
             {settingsAvailable && (
               <Link
                 className={styles.settingsLink}
                 href="/dashboard/settings"
               >
-                <span className={styles.preferenceIcon} aria-hidden="true">
-                  <Icon name="settings" size={18} />
-                </span>
                 <span className={styles.preferenceText}>
                   <strong>Workspace settings</strong>
                   <small>Manage settings for your active workspace.</small>
@@ -219,9 +183,6 @@ export function UserProfile() {
             )}
 
             <div className={styles.appearanceRow}>
-              <span className={styles.preferenceIcon} aria-hidden="true">
-                <Icon name="sun" size={18} />
-              </span>
               <span className={styles.preferenceText}>
                 <strong>Appearance</strong>
                 <small>Switch between light and dark mode.</small>
@@ -248,7 +209,7 @@ export function UserProfile() {
             )}
           </div>
         </div>
-      </Panel>
+      </section>
     </div>
   );
 }

@@ -1,10 +1,14 @@
 .profilePage {
-  width: min(100%, 760px);
+  width: min(100%, 720px);
   margin-inline: auto;
 }
 
-.profilePanel {
-  width: 100%;
+.profileCard {
+  padding: 22px;
+  border: 1px solid var(--theme-border-subtle, #e6e8f0);
+  border-radius: 12px;
+  background: var(--theme-surface-main, #fff);
+  box-shadow: var(--surface-shadow);
 }
 
 .profileStack {
@@ -17,10 +21,8 @@
   min-width: 0;
   align-items: center;
   gap: 13px;
-  padding: 18px;
-  border: 1px solid var(--theme-border-subtle, #e6e8f0);
-  border-radius: 12px;
-  background: linear-gradient(115deg, var(--theme-tint-accent, #f0edff), var(--theme-surface-main, #fff) 72%);
+  padding-bottom: 21px;
+  border-bottom: 1px solid var(--theme-border-subtle, #e6e8f0);
 }
 
 .avatar,
@@ -28,7 +30,6 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 50%;
   background: var(--theme-tint-accent, #e9e3ff);
   color: var(--theme-text-accent, #566df1);
   font-weight: 700;
@@ -37,10 +38,8 @@
 .avatar {
   width: 52px;
   height: 52px;
-  border: 3px solid var(--theme-surface-main, #fff);
-  background: linear-gradient(145deg, var(--theme-background-accent, #566df1), var(--theme-background-purple, #7358c7));
-  box-shadow: 0 0 0 1px var(--theme-border-subtle, #e6e8f0), 0 5px 12px rgba(37, 49, 112, .16);
-  color: var(--theme-text-inverse, #fff);
+  border: 1px solid var(--theme-border-subtle, #e6e8f0);
+  border-radius: 50%;
   font-size: 16px;
 }
 
@@ -64,7 +63,6 @@
 
 .identityText strong {
   font-size: 18px;
-  letter-spacing: -.2px;
 }
 
 .identityText span,
@@ -76,59 +74,19 @@
   white-space: nowrap;
 }
 
-.identityText .identityLabel {
-  color: var(--theme-text-accent, #566df1);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .09em;
-}
-
-.identityText .emailLine {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.emailLine svg {
-  flex: 0 0 auto;
-  color: var(--theme-text-muted, #9299ac);
-}
-
 .identity > :last-child {
   margin-left: auto;
 }
 
-.group,
-.preferences {
+.group {
   padding: 20px 0;
   border-bottom: 1px solid var(--theme-border-subtle, #e6e8f0);
 }
 
 .sectionHeading {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin-bottom: 13px;
-}
-
-.sectionHeading > div {
   display: grid;
-  min-width: 0;
   gap: 4px;
-}
-
-.sectionIcon,
-.workspaceIcon,
-.securityIcon {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid var(--theme-border-subtle, #e6e8f0);
-  border-radius: 10px;
-  background: var(--theme-surface-subtle, #f5f6fc);
-  color: var(--theme-text-accent, #566df1);
+  margin-bottom: 12px;
 }
 
 .sectionHeading h3 {
@@ -145,26 +103,15 @@
   line-height: 1.5;
 }
 
-.detailLabel {
-  color: var(--theme-text-secondary, #788098);
-  font-size: 12px;
-}
-
 .scopeRow {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 12px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
   border: 1px solid var(--theme-border-subtle, #e6e8f0);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--theme-surface-subtle, #f7f8fc);
-}
-
-.workspaceIcon {
-  width: 40px;
-  height: 40px;
-  border: 0;
-  background: var(--theme-tint-accent, #e9e3ff);
 }
 
 .workspaceDetails {
@@ -172,6 +119,11 @@
   min-width: 0;
   flex: 1;
   gap: 4px;
+}
+
+.detailLabel {
+  color: var(--theme-text-secondary, #788098);
+  font-size: 12px;
 }
 
 .workspaceDetails strong {
@@ -189,7 +141,7 @@
 .memberships {
   display: grid;
   gap: 0;
-  margin: 0;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -204,14 +156,14 @@
 }
 
 .memberships li:last-child {
-  padding-bottom: 1px;
+  padding-bottom: 0;
   border-bottom: 0;
 }
 
 .schoolMark {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
   font-size: 11px;
 }
 
@@ -224,51 +176,16 @@
 }
 
 .securityControls {
-  display: grid;
-  justify-items: start;
-  gap: 14px;
-}
-
-.securityInfo {
   display: flex;
-  width: 100%;
   align-items: center;
-  gap: 11px;
-  padding: 12px;
-  border: 1px solid var(--theme-border-subtle, #e6e8f0);
-  border-radius: 10px;
-  background: var(--theme-surface-subtle, #f7f8fc);
-}
-
-.securityIcon {
-  width: 36px;
-  height: 36px;
-  border: 0;
-  background: var(--theme-tint-success, #e4f5ea);
-  color: var(--theme-text-success, #27724a);
-}
-
-.securityInfo > div {
-  display: grid;
-  gap: 4px;
-}
-
-.securityInfo strong {
-  color: var(--theme-text-primary, #333951);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.securityInfo p {
-  margin: 0;
-  color: var(--theme-text-secondary, #788098);
-  font-size: 12px;
-  line-height: 1.45;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .actionButton,
 .state button {
   min-height: 36px;
+  flex: 0 0 auto;
   padding: 0 12px;
   border: 1px solid var(--theme-border-subtle, #d6dae5);
   border-radius: 6px;
@@ -287,7 +204,7 @@
 
 .preferences {
   display: grid;
-  border-bottom: 0;
+  padding-top: 20px;
 }
 
 .settingsLink,
@@ -296,33 +213,17 @@
   min-width: 0;
   align-items: center;
   gap: 12px;
-  padding: 12px 0;
+  padding: 12px 8px;
   border-bottom: 1px solid var(--theme-border-subtle, #edf0f5);
+  border-radius: 7px;
   color: var(--theme-text-primary, #333951);
   text-decoration: none;
-  transition: background .15s ease, border-color .15s ease;
+  transition: background .15s ease;
 }
 
-.settingsLink:hover {
-  border-radius: 9px;
-  background: var(--theme-surface-subtle, #f7f8fc);
-  color: var(--theme-text-accent, #566df1);
-}
-
+.settingsLink:hover,
 .appearanceRow:hover {
-  border-radius: 9px;
   background: var(--theme-surface-subtle, #f7f8fc);
-}
-
-.preferenceIcon {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 9px;
-  background: var(--theme-surface-subtle, #f3f4fa);
-  color: var(--theme-text-accent, #566df1);
 }
 
 .preferenceText {
@@ -356,7 +257,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 15px;
+  padding-top: 16px;
 }
 
 .accountFooter > div {
@@ -379,7 +280,7 @@
 }
 
 .signOutButton:hover {
-  background: color-mix(in srgb, var(--theme-text-danger, #ad514b) 8%, transparent);
+  background: color-mix(in srgb, var(--theme-text-danger, #ad514b) 7%, transparent);
 }
 
 .signOutButton:disabled {
@@ -409,22 +310,19 @@
 }
 
 @media (max-width: 560px) {
+  .profileCard {
+    padding: 16px;
+  }
+
   .identity {
     flex-wrap: wrap;
   }
 
   .identity > :last-child {
-    margin-left: 65px;
+    margin-left: 64px;
   }
 
-  .memberships li {
-    flex-wrap: wrap;
-  }
-
-  .memberships li > :last-child {
-    margin-left: 47px;
-  }
-
+  .securityControls,
   .accountFooter {
     align-items: flex-start;
     flex-direction: column;
