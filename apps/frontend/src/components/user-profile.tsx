@@ -8,7 +8,6 @@ import { useAuth, useAuthSession } from "@/hooks/use-auth";
 import { isApiMode } from "@/services";
 import { getRolePolicy, isCapabilityAvailable } from "@/lib/access-policy";
 import { PageHeading } from "@/components/ui/page-heading";
-import { Panel } from "@/components/ui/panel";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Icon } from "@/components/ui/icon";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -82,14 +81,10 @@ export function UserProfile() {
       <PageHeading
         eyebrow="ACCOUNT"
         title="My profile"
-        description="Review your account details, workspace access, and password security."
+        description="Manage your account details, workspace access, and security."
       />
 
-      <Panel
-        title="Account overview"
-        description="Your profile, workspace access, and account controls."
-        className={styles.profilePanel}
-      >
+      <section className={styles.profileCard} aria-label="Profile information">
         <div className={styles.profileStack}>
           <div className={styles.identity}>
             <span className={styles.avatar} aria-hidden="true">{getInitials(user.name)}</span>
@@ -145,7 +140,7 @@ export function UserProfile() {
           <div className={styles.group}>
             <div className={styles.sectionHeading}>
               <h3>Password &amp; security</h3>
-              <p>Keep your account secure with a strong, unique password.</p>
+              <p>Manage your password and protect your account.</p>
             </div>
             {isApiMode ? passwordOpen ? (
               <ChangePasswordForm onCancel={() => setPasswordOpen(false)} />
@@ -172,16 +167,13 @@ export function UserProfile() {
           <div className={styles.preferences}>
             <div className={styles.sectionHeading}>
               <h3>Preferences &amp; account</h3>
-              <p>Manage settings, appearance, and your sign-in session.</p>
+              <p>Manage workspace settings and your sign-in session.</p>
             </div>
             {settingsAvailable && (
               <Link
                 className={styles.settingsLink}
                 href="/dashboard/settings"
               >
-                <span className={styles.preferenceIcon} aria-hidden="true">
-                  <Icon name="settings" size={18} />
-                </span>
                 <span className={styles.preferenceText}>
                   <strong>Workspace settings</strong>
                   <small>Manage settings for your active workspace.</small>
@@ -191,9 +183,6 @@ export function UserProfile() {
             )}
 
             <div className={styles.appearanceRow}>
-              <span className={styles.preferenceIcon} aria-hidden="true">
-                <Icon name="sun" size={18} />
-              </span>
               <span className={styles.preferenceText}>
                 <strong>Appearance</strong>
                 <small>Switch between light and dark mode.</small>
@@ -220,7 +209,7 @@ export function UserProfile() {
             )}
           </div>
         </div>
-      </Panel>
+      </section>
     </div>
   );
 }

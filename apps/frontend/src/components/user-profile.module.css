@@ -1,10 +1,14 @@
 .profilePage {
-  width: min(100%, 760px);
+  width: min(100%, 720px);
   margin-inline: auto;
 }
 
-.profilePanel {
-  width: 100%;
+.profileCard {
+  padding: 22px;
+  border: 1px solid var(--theme-border-subtle, #e6e8f0);
+  border-radius: 12px;
+  background: var(--theme-surface-main, #fff);
+  box-shadow: var(--surface-shadow);
 }
 
 .profileStack {
@@ -17,7 +21,7 @@
   min-width: 0;
   align-items: center;
   gap: 13px;
-  padding: 15px 0 21px;
+  padding-bottom: 21px;
   border-bottom: 1px solid var(--theme-border-subtle, #e6e8f0);
 }
 
@@ -26,7 +30,6 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 50%;
   background: var(--theme-tint-accent, #e9e3ff);
   color: var(--theme-text-accent, #566df1);
   font-weight: 700;
@@ -35,6 +38,8 @@
 .avatar {
   width: 52px;
   height: 52px;
+  border: 1px solid var(--theme-border-subtle, #e6e8f0);
+  border-radius: 50%;
   font-size: 16px;
 }
 
@@ -56,6 +61,10 @@
   white-space: nowrap;
 }
 
+.identityText strong {
+  font-size: 18px;
+}
+
 .identityText span,
 .membershipText span {
   overflow: hidden;
@@ -69,16 +78,15 @@
   margin-left: auto;
 }
 
-.group,
-.preferences {
+.group {
   padding: 20px 0;
   border-bottom: 1px solid var(--theme-border-subtle, #e6e8f0);
 }
 
 .sectionHeading {
   display: grid;
-  gap: 5px;
-  margin-bottom: 13px;
+  gap: 4px;
+  margin-bottom: 12px;
 }
 
 .sectionHeading h3 {
@@ -95,17 +103,15 @@
   line-height: 1.5;
 }
 
-.detailLabel {
-  color: var(--theme-text-secondary, #788098);
-  font-size: 12px;
-}
-
 .scopeRow {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  padding: 1px 0 14px;
-  border-bottom: 1px solid var(--theme-border-subtle, #edf0f5);
+  padding: 12px 14px;
+  border: 1px solid var(--theme-border-subtle, #e6e8f0);
+  border-radius: 8px;
+  background: var(--theme-surface-subtle, #f7f8fc);
 }
 
 .workspaceDetails {
@@ -113,6 +119,11 @@
   min-width: 0;
   flex: 1;
   gap: 4px;
+}
+
+.detailLabel {
+  color: var(--theme-text-secondary, #788098);
+  font-size: 12px;
 }
 
 .workspaceDetails strong {
@@ -130,7 +141,7 @@
 .memberships {
   display: grid;
   gap: 0;
-  margin: 0;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -145,14 +156,14 @@
 }
 
 .memberships li:last-child {
-  padding-bottom: 1px;
+  padding-bottom: 0;
   border-bottom: 0;
 }
 
 .schoolMark {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
   font-size: 11px;
 }
 
@@ -165,14 +176,16 @@
 }
 
 .securityControls {
-  display: grid;
-  justify-items: start;
-  gap: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .actionButton,
 .state button {
   min-height: 36px;
+  flex: 0 0 auto;
   padding: 0 12px;
   border: 1px solid var(--theme-border-subtle, #d6dae5);
   border-radius: 6px;
@@ -191,7 +204,7 @@
 
 .preferences {
   display: grid;
-  border-bottom: 0;
+  padding-top: 20px;
 }
 
 .settingsLink,
@@ -200,25 +213,17 @@
   min-width: 0;
   align-items: center;
   gap: 12px;
-  padding: 12px 0;
+  padding: 12px 8px;
   border-bottom: 1px solid var(--theme-border-subtle, #edf0f5);
+  border-radius: 7px;
   color: var(--theme-text-primary, #333951);
   text-decoration: none;
+  transition: background .15s ease;
 }
 
-.settingsLink:hover {
-  color: var(--theme-text-accent, #566df1);
-}
-
-.preferenceIcon {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 9px;
-  background: var(--theme-surface-subtle, #f3f4fa);
-  color: var(--theme-text-accent, #566df1);
+.settingsLink:hover,
+.appearanceRow:hover {
+  background: var(--theme-surface-subtle, #f7f8fc);
 }
 
 .preferenceText {
@@ -252,7 +257,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 15px;
+  padding-top: 16px;
 }
 
 .accountFooter > div {
@@ -275,7 +280,7 @@
 }
 
 .signOutButton:hover {
-  background: color-mix(in srgb, var(--theme-text-danger, #ad514b) 8%, transparent);
+  background: color-mix(in srgb, var(--theme-text-danger, #ad514b) 7%, transparent);
 }
 
 .signOutButton:disabled {
@@ -305,22 +310,19 @@
 }
 
 @media (max-width: 560px) {
+  .profileCard {
+    padding: 16px;
+  }
+
   .identity {
     flex-wrap: wrap;
   }
 
   .identity > :last-child {
-    margin-left: 65px;
+    margin-left: 64px;
   }
 
-  .memberships li {
-    flex-wrap: wrap;
-  }
-
-  .memberships li > :last-child {
-    margin-left: 47px;
-  }
-
+  .securityControls,
   .accountFooter {
     align-items: flex-start;
     flex-direction: column;

@@ -1,11 +1,11 @@
 .toggle {
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   flex: 0 0 auto;
   place-items: center;
   border: 1px solid var(--theme-border-subtle, #e9ebf2);
-  border-radius: 9px;
+  border-radius: 11px;
   background: var(--theme-surface-main, #fff);
   color: var(--theme-text-secondary, #646c82);
   cursor: pointer;
